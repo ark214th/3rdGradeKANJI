@@ -1,7 +1,7 @@
 // 漢字の塔 — 画面の動き。判定・出題の順番・ごほうびの計算は tower-core.js、3Dの絵は scene.mjs、音は sound.js。
 "use strict";
 (function(){
-const C=TowerCore,ST=StrokeTrace,SND=window.TowerSound||{unlock(){},play(){},sfx(){},muted:true,toggle(){return true}};
+const C=TowerCore,ST=StrokeTrace,SND=window.TowerSound||{unlock(){},play(){},sfx(){},muted:true,toggle(){return true},bgm:'off',setBgm(){},setMuted(){}};
 const $=id=>document.getElementById(id);
 const COLORS=['#f08a00','#1e88e5','#2fbf71','#8e44ad'],CHIP=['#ffd08a','#a8d4ff','#b9f0c8','#e0c8ff'];
 const STEP_NAME={meet:'であう',pick:'どの字？',build:'くみたて',order:'書きじゅん',trace:'なぞる',recall:'思い出して 書く',part:'部品えらび'};
@@ -490,7 +490,9 @@ function renderParent(){
   const t=String(today()),g=guide();
   $('parentDay').textContent=`塔の中の きょう：${+t.slice(4,6)}月${+t.slice(6)}日`+(save.dayOffset?`（おためしで ${save.dayOffset}日 進めています）`:'')+`　きょうの めやす：あと ${g.count}体（ふっかつ ${g.due}・はじめて ${g.intro}）　まだ出会っていない字 ${g.unmet}　ドラゴンの問題 ○ ${examOk()}/${RANGE.questions.length}　${AREA.name} ${Math.min((r.floor|0)+1,L)}/${L}かい`;
   $('trialKanji').innerHTML=RANGE.kanji.map(e=>`<option value="${e.k}">${e.k}</option>`).join('');
+  for(const b of $('bgmRow').children)b.className=b.dataset.v===SND.bgm?'primary':'ghost';
 }
+for(const b of $('bgmRow').children)b.onclick=()=>{SND.unlock();SND.setBgm(b.dataset.v);if(SND.muted&&b.dataset.v!=='off'){SND.setMuted(false);renderHome()}SND.play('home');renderParent()};
 $('openParent').onclick=()=>{SND.sfx('tap');renderParent();$('parentOv').classList.add('on')};
 $('parentClose').onclick=()=>{$('parentOv').classList.remove('on');renderHome();attachScene()};
 $('trialGo').onclick=()=>{$('parentOv').classList.remove('on');startQuest([{k:$('trialKanji').value,kind:'extra'}],+$('trialLv').value)};

@@ -1,23 +1,38 @@
 // 漢字の塔 — 音（Web Audio だけで鳴らす。外部の音声ファイルは使わない）。
-// BGM は 場面ごとに 3曲（home／battle／boss）。効果音は sfx(名前)。音を消す設定は この端末に 保存する。
+// BGM は 場面ごとに 3曲（home／battle／boss）。効果音は sfx(名前)。音の設定（ぜんぶ消す・BGMの大きさ）は この端末に 保存する。
 "use strict";
 (function(){
 let ctx=null,master,music,fx,noiseBuf,timer=null,song=null,step=0,nextT=0;
-const KEY='kanjiTower_sound';
-let muted=false;try{muted=localStorage.getItem(KEY)==='off'}catch(e){}
+const KEY='kanjiTower_sound',BKEY='kanjiTower_bgm';
+// muted … 右上の 🔊 ボタン（子ども用）：音 ぜんぶの オン・オフ。
+// bgm   … 保護者用の 画面でだけ かえられる BGM の 大きさ（off／soft／normal）。ふだんは 小さめ。
+const BGM_GAIN={off:0,soft:.35,normal:.8};
+let muted=false,bgm='soft';
+try{muted=localStorage.getItem(KEY)==='off';const b=localStorage.getItem(BKEY);if(b in BGM_GAIN)bgm=b}catch(e){}
 
 // 音名 → 周波数（"A4" "C#5" "Bb2"）
 function hz(n){const m=/^([A-G])(#|b)?(\d)$/.exec(n);if(!m)return 0;const b={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0);return 440*Math.pow(2,(b+12*(+m[3]+1)-69)/12)}
 const seq=s=>s.split(/\s+/).filter(x=>x&&x!=='|');
 
-// 曲（8分音符の ます目。"." は 休み）
+// 曲（8分音符の ます目。"." は 休み）。大人が 聞いても 耳ざわりに ならないよう、
+// 四角い波（ピコピコ音）は 使わず、オルゴール・木琴・やわらかい笛の 音色に している。
+// A（4小節）＋ B（4小節）で 1周。3周に1回は 太鼓を 休んで、同じ くり返しに 聞こえにくくする。
 const SONGS={
-  home:{bpm:104,mel:seq('E5 G5 C6 G5 A5 G5 E5 D5 | C5 E5 G5 E5 F5 E5 D5 . | E5 G5 C6 D6 E6 D6 C6 A5 | G5 E5 D5 E5 C5 . . .'),
-    bass:seq('C3 . G3 . F3 . G3 . | A2 . E3 . F3 . G3 . | C3 . G3 . A2 . F3 . | G3 . G2 . C3 . . .'),drum:'k.h.s.h.',wave:'triangle',vol:.05},
-  battle:{bpm:152,mel:seq('A4 C5 E5 A5 G5 E5 C5 E5 | F5 E5 D5 C5 D5 . B4 . | A4 C5 E5 A5 B5 A5 G5 E5 | F5 G5 A5 G5 E5 . E5 .'),
-    bass:seq('A2 A3 A2 A3 F2 F3 F2 F3 | D3 D2 D3 D2 E2 E3 E2 E3 | A2 A3 A2 A3 F2 F3 G2 G3 | D3 D2 E3 E2 A2 . A2 .'),drum:'khshkhsh',wave:'square',vol:.035},
-  boss:{bpm:168,mel:seq('D5 . F5 D5 A5 . G5 F5 | E5 . G5 E5 C6 . A5 . | D5 . F5 D5 A5 . D6 C6 | A5 G5 F5 E5 D5 . C#5 .'),
-    bass:seq('D2 D2 D3 D2 D2 D2 D3 D2 | C2 C2 C3 C2 C2 C2 C3 C2 | Bb1 Bb1 Bb2 Bb1 A1 A1 A2 A1 | D2 D2 D3 D2 A1 A1 A2 A1'),drum:'kkskkhsk',wave:'sawtooth',vol:.028},
+  home:{bpm:92,voice:'bell',vol:.075,
+    mel:seq('E5 G5 C6 G5 A5 G5 E5 D5 | C5 E5 G5 E5 F5 E5 D5 . | E5 G5 C6 D6 E6 D6 C6 A5 | G5 E5 D5 E5 C5 . . . |'+
+            'F5 . A5 . C6 . A5 G5 | E5 . G5 . C6 . G5 . | D5 E5 F5 A5 G5 F5 E5 D5 | E5 . D5 . C5 . . .'),
+    bass:seq('C3 . G3 . F3 . G3 . | A2 . E3 . F3 . G3 . | C3 . G3 . A2 . F3 . | G3 . G2 . C3 . . . |'+
+             'F2 . C3 . F2 . C3 . | C3 . G3 . C3 . G3 . | D3 . A3 . G2 . D3 . | C3 . G2 . C3 . . .'),drum:'k...s...'},
+  battle:{bpm:132,voice:'mallet',vol:.08,
+    mel:seq('A4 C5 E5 A5 G5 E5 C5 E5 | F5 E5 D5 C5 D5 . B4 . | A4 C5 E5 A5 B5 A5 G5 E5 | F5 G5 A5 G5 E5 . E5 . |'+
+            'C5 . E5 . G5 . E5 . | D5 . F5 . A5 . F5 . | E5 G5 A5 B5 C6 B5 A5 G5 | A5 . E5 . A4 . . .'),
+    bass:seq('A2 . A3 . F2 . F3 . | D3 . D2 . E2 . E3 . | A2 . A3 . F2 . G2 . | D3 . E3 . A2 . A2 . |'+
+             'C3 . C3 . G2 . G2 . | D3 . D3 . F2 . F2 . | E2 . E3 . E2 . E3 . | A2 . A2 . A2 . . .'),drum:'k.s.k.s.'},
+  boss:{bpm:144,voice:'flute',vol:.07,
+    mel:seq('D5 . F5 D5 A5 . G5 F5 | E5 . G5 E5 C6 . A5 . | D5 . F5 D5 A5 . D6 C6 | A5 G5 F5 E5 D5 . C#5 . |'+
+            'F5 . A5 . D6 . A5 . | G5 . Bb5 . D6 . Bb5 . | A5 . C#6 . E6 . C#6 . | D6 . A5 . F5 . D5 .'),
+    bass:seq('D2 . D3 . D2 . D3 . | C2 . C3 . C2 . C3 . | Bb1 . Bb2 . A1 . A2 . | D2 . D3 . A1 . A2 . |'+
+             'D2 . D2 . D3 . D2 . | G1 . G1 . G2 . G1 . | A1 . A1 . A2 . A1 . | D2 . D2 . D2 . . .'),drum:'k.s.kks.'},
 };
 
 function init(){
@@ -25,34 +40,48 @@ function init(){
   const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return false;
   try{ctx=new AC()}catch(e){return false}
   master=ctx.createGain();master.gain.value=muted?0:1;master.connect(ctx.destination);
-  music=ctx.createGain();music.gain.value=.9;music.connect(master);
-  fx=ctx.createGain();fx.gain.value=1;fx.connect(master);
+  // BGM：高い音を けずる フィルター → 小さな こだま（やわらかく 聞こえる）
+  music=ctx.createGain();music.gain.value=BGM_GAIN[bgm];
+  const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2200;lp.Q.value=.3;
+  const echo=ctx.createDelay(1),fb=ctx.createGain(),wet=ctx.createGain();echo.delayTime.value=.27;fb.gain.value=.28;wet.gain.value=.22;
+  music.connect(lp);lp.connect(master);lp.connect(echo);echo.connect(fb).connect(echo);echo.connect(wet).connect(master);
+  // 効果音も かどを すこし 丸める（はっきり 聞こえる 程度に）
+  fx=ctx.createGain();fx.gain.value=1;const fl=ctx.createBiquadFilter();fl.type='lowpass';fl.frequency.value=4500;fx.connect(fl).connect(master);
   noiseBuf=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   return true;
 }
 // iPad では さいしょの タッチの あとでないと 音が出ない
 function unlock(){if(!init())return;if(ctx.state==='suspended')ctx.resume();if(song&&!timer)startLoop()}
-function tone(out,f,t,d,type,vol,slide){if(!f)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.008);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.02)}
-function noise(out,t,d,vol,hp){const s=ctx.createBufferSource(),g=ctx.createGain(),f=ctx.createBiquadFilter();s.buffer=noiseBuf;f.type=hp?'highpass':'lowpass';f.frequency.value=hp||1200;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+d+.02)}
+function tone(out,f,t,d,type,vol,slide,atk){if(!f)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+(atk||.008));g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d+.02)}
+function noise(out,t,d,vol,hp,bp){const s=ctx.createBufferSource(),g=ctx.createGain(),f=ctx.createBiquadFilter();s.buffer=noiseBuf;f.type=bp?'bandpass':hp?'highpass':'lowpass';f.frequency.value=bp||hp||1200;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0008,t+d);s.connect(f).connect(g).connect(out);s.start(t);s.stop(t+d+.02)}
+// メロディの 音色
+function voice(kind,f,t,sp,vol){
+  if(kind==='bell'){tone(music,f,t,sp*2.4,'sine',vol,0,.004);tone(music,f*2,t,sp*.9,'sine',vol*.3,0,.004);tone(music,f*3,t,sp*.35,'sine',vol*.1,0,.004)}       // オルゴール
+  else if(kind==='mallet'){tone(music,f,t,sp*1.5,'triangle',vol,0,.005);tone(music,f*4,t,.06,'sine',vol*.18,0,.002)}                                     // 木琴
+  else{tone(music,f,t,sp*1.1,'triangle',vol,0,.03);tone(music,f*2,t,sp*.8,'sine',vol*.15,0,.04)}                                                     // やわらかい笛
+}
 
 /* ---------- BGM ---------- */
 function startLoop(){if(!ctx||ctx.state!=='running'&&ctx.state!=='suspended')return;clearInterval(timer);nextT=ctx.currentTime+.08;timer=setInterval(schedule,25)}
 function schedule(){
-  if(!song||!ctx)return;const sp=60/song.bpm/2;
+  if(!song||!ctx)return;const sp=60/song.bpm/2,quiet=muted||!BGM_GAIN[bgm];
   while(nextT<ctx.currentTime+.12){
-    const i=step%song.mel.length,dr=song.drum[step%song.drum.length];
-    tone(music,hz(song.mel[i]),nextT,sp*.9,song.wave,song.vol);
-    tone(music,hz(song.bass[i%song.bass.length]),nextT,sp*.95,'triangle',.07);
-    if(dr==='k')tone(music,140,nextT,.12,'sine',.18,40);
-    if(dr==='s')noise(music,nextT,.12,.08,1500);
-    if(dr==='h'||dr==='s'||dr==='k')noise(music,nextT,.03,.025,7000);
+    if(!quiet){
+      const n=song.mel.length,i=step%n,rest=Math.floor(step/n)%3===2,dr=rest?'.':song.drum[step%song.drum.length];
+      voice(song.voice,hz(song.mel[i]),nextT,sp,song.vol*(rest?.8:1));
+      tone(music,hz(song.bass[i%song.bass.length]),nextT,sp*1.6,'triangle',.075,0,.01);
+      if(dr==='k')tone(music,110,nextT,.14,'sine',.11,45);
+      if(dr==='s')noise(music,nextT,.09,.03,0,1800);
+    }
     step++;nextT+=sp;
   }
 }
+// 曲の 切りかえは ふわっと 始める
+function fadeIn(){if(!music)return;const t=ctx.currentTime,g=music.gain;g.cancelScheduledValues(t);g.setValueAtTime(0,t);g.linearRampToValueAtTime(BGM_GAIN[bgm],t+.7)}
 function play(name){
   const s=SONGS[name]||null;if(s===song)return;song=s;step=0;
   if(!s){clearInterval(timer);timer=null;return}
-  if(ctx)startLoop();
+  if(ctx){fadeIn();startLoop()}
 }
 
 /* ---------- 効果音 ---------- */
@@ -81,6 +110,7 @@ const SFX={
 };
 function sfx(name,arg){if(!ctx||muted)return;try{SFX[name]&&SFX[name](arg)}catch(e){}}
 function setMuted(m){muted=!!m;try{localStorage.setItem(KEY,muted?'off':'on')}catch(e){}if(master)master.gain.value=muted?0:1}
+function setBgm(v){if(!(v in BGM_GAIN))return;bgm=v;try{localStorage.setItem(BKEY,v)}catch(e){}if(music)fadeIn()}
 
-window.TowerSound={unlock,play,sfx,get muted(){return muted},setMuted,toggle(){setMuted(!muted);return muted}};
+window.TowerSound={unlock,play,sfx,get muted(){return muted},setMuted,toggle(){setMuted(!muted);return muted},get bgm(){return bgm},setBgm};
 })();
