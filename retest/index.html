@@ -99,6 +99,10 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
    <h2 id="progressHead"></h2>
    <div class="dots" id="dots"></div>
   </div>
+  <div class="box hidden" id="homeMissBox">
+   <h2>👪 まちがえた回数（これまでの合計・多い順）</h2>
+   <div class="chips" id="homeMiss"></div>
+  </div>
   <button class="big" id="start"></button>
   <button class="plain" id="resetSheet">さいしょから やりなおす</button>
   <p class="credit">漢字の字形：<a href="http://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a>（CC BY-SA 3.0、Ulrich Apel and contributors）</p>
@@ -271,6 +275,9 @@ function renderHome(){
  const ok=new Set(sheet.cleared),left=new Set(allClear()?[]:sheet.queue);
  $("progressHead").textContent=allClear()?"🎉 ぜんぶ クリア！":`クリア ${ok.size} / ${SHEET.items.length}（${sheet.round}回目）`;
  $("dots").innerHTML=SHEET.items.map(q=>`<div class="dot ${ok.has(q.n)?"ok":left.has(q.n)&&sheet.round>1?"left":""}">${q.n}</div>`).join("");
+ const missList=Object.keys(sheet.miss).map(Number).filter(n=>ITEMS.has(n)&&sheet.miss[n]>0).sort((a,b)=>sheet.miss[b]-sheet.miss[a]||a-b);
+ $("homeMissBox").classList.toggle("hidden",!missList.length);
+ $("homeMiss").innerHTML=missList.map(n=>`<span class="chip">${n}. ${esc(ITEMS.get(n).a)}<small>×${sheet.miss[n]}</small></span>`).join("");
  const started=sheet.round>1||sheet.pos>0||sheet.cleared.length>0||Object.keys(sheet.ink).length>0||sheet.phase!=="write";
  $("start").textContent=allClear()?"もう一回 さいしょから とっくんする"
   :sheet.phase==="grade"?"👪 まるつけの つづき ▶"
