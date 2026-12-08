@@ -12,12 +12,12 @@
 html,body{margin:0;height:100%;overscroll-behavior:none}
 body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;background:linear-gradient(150deg,#16324f,#24506b 55%,#2f5b4c);color:#fff;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button{font:inherit;touch-action:manipulation;cursor:pointer}
-.screen{display:none;height:100vh;height:100dvh;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.screen{display:none;height:100vh;height:100dvh;padding:max(10px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
 .screen.active{display:flex;flex-direction:column}
 .scroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
 .wrap{width:min(860px,100%);margin:0 auto}
 h1{margin:6px 0 2px;font-size:clamp(28px,5vw,44px);text-align:center;letter-spacing:.05em}
-.sub{margin:0;text-align:center;color:#ffffffcc;font-weight:800}
+.sub{margin:0;text-align:center;color:#ffffffcc;font-weight:800;line-height:1.6}
 .box{margin:16px 0;padding:16px 18px;border-radius:20px;background:#ffffff14;border:1px solid #ffffff30}
 .box h2{margin:0 0 8px;font-size:18px}
 .rules{margin:0;padding-left:1.4em;line-height:1.8;font-weight:700;color:#ffffffe0}
@@ -27,42 +27,51 @@ h1{margin:6px 0 2px;font-size:clamp(28px,5vw,44px);text-align:center;letter-spac
 .dot.left{background:#ffb84d33;color:#ffd38a;border:1px solid #ffb84d88}
 .big{display:block;width:100%;margin:10px 0 0;padding:16px;border:0;border-radius:18px;font-size:22px;font-weight:1000;color:#3a2500;background:linear-gradient(#ffd166,#f4a534);box-shadow:0 6px 0 #a96a12}
 .big:active{transform:translateY(4px);box-shadow:0 2px 0 #a96a12}
+.big:disabled{opacity:.45}
 .plain{display:block;margin:12px auto 0;padding:10px 16px;border:1px solid #ffffff55;border-radius:14px;background:transparent;color:#ffffffcc;font-weight:800}
-.links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .links a{color:#ffffffcc;font-weight:800}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{padding:6px 10px;border-radius:12px;background:#fff;color:#1d3557;font-weight:900;font-size:17px}
 .chip small{color:#d6455d;font-size:12px;margin-left:4px}
-
-/* 練習画面 */
-.bar{display:flex;align-items:center;gap:10px;font-weight:900}
-.bar .grow{flex:1}
-.pill{padding:6px 12px;border-radius:999px;background:#0003;border:1px solid #ffffff40;white-space:nowrap}
-.mini{padding:8px 12px;border:1px solid #ffffff66;border-radius:12px;background:#ffffff18;color:#fff;font-weight:800}
-.stage{flex:1;min-height:0;display:flex;gap:14px;margin-top:10px}
-.prompt{flex:0 0 36%;display:flex;flex-direction:column;justify-content:center;padding:18px;border-radius:22px;background:#fffdf5;color:#1d2b3a}
-.qno{font-size:18px;font-weight:900;color:#6b7a8a}
-.sentence{margin:10px 0;font-size:clamp(30px,4.6vw,48px);font-weight:800;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
-.target{color:#c0392b;border-bottom:5px solid #e0524a;padding:0 2px}
-.okuri{margin-top:4px;font-size:16px;font-weight:800;color:#9a5b00}
-.msg{margin-top:auto;padding:12px 14px;border-radius:14px;background:#eef4fb;color:#1d3557;font-weight:800;font-size:18px;line-height:1.5;min-height:3.2em}
-.msg.good{background:#e3f7ec;color:#1d6b42}.msg.warn{background:#fff1dc;color:#8a4b00}
-.board{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
-.canvasWrap{flex:1;min-height:0;position:relative;border-radius:22px;background:#fffdf5;overflow:hidden}
-canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.tools{display:flex;gap:10px}
-.tools button{flex:1;padding:14px 8px;border:0;border-radius:16px;font-size:20px;font-weight:1000;color:#1d3557;background:#e7eef7;box-shadow:0 4px 0 #9fb2c8}
-.tools button:active{transform:translateY(3px);box-shadow:0 1px 0 #9fb2c8}
-.tools button:disabled{opacity:.4}
-.tools .main{flex:1.6;background:linear-gradient(#ffd166,#f4a534);color:#3a2500;box-shadow:0 4px 0 #a96a12}
-.tools .ok{flex:1.5;background:#3cbf7c;color:#fff;box-shadow:0 4px 0 #23804f}
-.tools .ng{flex:1.5;background:#e0524a;color:#fff;box-shadow:0 4px 0 #962b25}
 .hidden{display:none!important}
-.invisible{visibility:hidden}
-.adult{font-size:15px;font-weight:900;color:#ffd38a;text-align:center}
-@media (orientation:portrait){.stage{flex-direction:column}.prompt{flex:0 0 auto}.sentence{margin:6px 0}.msg{margin-top:8px}}
 
-/* お祝い */
+/* 書く画面：問題は上の帯、その下をできるだけ広く書くマスに使う */
+.bar{display:flex;align-items:center;gap:8px;font-weight:900}
+.bar .grow{flex:1}
+.pill{padding:5px 11px;border-radius:999px;background:#0003;border:1px solid #ffffff40;white-space:nowrap}
+.mini{padding:7px 12px;border:1px solid #ffffff66;border-radius:12px;background:#ffffff18;color:#fff;font-weight:800}
+.prompt{display:flex;align-items:center;gap:14px;margin-top:8px;padding:8px 16px;border-radius:18px;background:#fffdf5;color:#1d2b3a}
+.qno{flex:0 0 auto;font-size:20px;font-weight:1000;color:#6b7a8a}
+.sentence{flex:1;min-width:0;font-size:clamp(26px,4.2vw,40px);font-weight:800;line-height:1.45}
+.target{color:#c0392b;border-bottom:5px solid #e0524a;padding:0 2px}
+.okuri{flex:0 0 auto;white-space:pre-line;font-size:15px;font-weight:900;color:#9a5b00;text-align:right}
+.msg{margin-top:6px;min-height:1.5em;text-align:center;font-weight:900;font-size:17px;color:#ffe2a6}
+.canvasWrap{flex:1;min-height:0;position:relative;margin-top:6px;border-radius:20px;background:#fffdf5;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.tools{display:flex;gap:8px;margin-top:8px}
+.tools button{flex:1;padding:13px 6px;border:0;border-radius:16px;font-size:19px;font-weight:1000;color:#1d3557;background:#e7eef7;box-shadow:0 4px 0 #9fb2c8}
+.tools button:active{transform:translateY(3px);box-shadow:0 1px 0 #9fb2c8}
+.tools button:disabled{opacity:.35}
+.tools .main{flex:1.6;background:linear-gradient(#ffd166,#f4a534);color:#3a2500;box-shadow:0 4px 0 #a96a12}
+
+/* まるつけ画面 */
+.gradeBar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 0;background:linear-gradient(#1b3a56 80%,#1b3a5600)}
+.gradeBar h2{margin:0;font-size:20px;flex:1}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;padding-bottom:20px}
+.card{padding:10px 12px;border-radius:18px;background:#fffdf5;color:#1d2b3a;border:4px solid transparent}
+.card.ok{border-color:#3cbf7c;background:#f1fbf5}.card.ng{border-color:#e0524a;background:#fff3f1}
+.card .head{font-weight:800;font-size:18px;line-height:1.4}
+.card .head b{color:#6b7a8a;margin-right:6px}
+.card .head .hintTag{margin-left:6px;font-size:13px;color:#9a5b00;background:#ffe9bf;border-radius:8px;padding:1px 6px}
+.pair{display:flex;flex-wrap:wrap;gap:8px 14px;margin:6px 0}
+.pair figure{margin:0}
+.pair figcaption{font-size:12px;font-weight:900;color:#6b7a8a}
+.pair canvas{position:static;display:block;touch-action:auto}
+.marks{display:flex;gap:8px}
+.marks button{flex:1;padding:10px;border:2px solid #c9d5e2;border-radius:14px;background:#fff;font-size:22px;font-weight:1000;color:#1d3557}
+.card.ok .mOk{background:#3cbf7c;border-color:#3cbf7c;color:#fff}
+.card.ng .mNg{background:#e0524a;border-color:#e0524a;color:#fff}
+
 .pop{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;font-size:72px;font-weight:1000;color:#ffd166;text-shadow:0 6px 0 #a96a12,0 10px 30px #0008;transition:.25s}
 .pop.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .credit{margin-top:14px;font-size:11px;color:#ffffff88;text-align:center;line-height:1.5}
@@ -79,11 +88,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
   <div class="box">
    <h2>すすめかた</h2>
    <ol class="rules">
-    <li>1問ずつ、マスに漢字を書く。</li>
-    <li>書けたら「こたえあわせ」。おうちの人が ⭕ か ❌ をつける。</li>
-    <li>❌ の問題は、おてほんを なぞってから つぎへ。</li>
-    <li>50問おわったら、❌ だった問題だけ もう一回。</li>
-    <li>ぜんぶ 見ないで書けたら クリア！（ヒントを見た問題も、あとで もう一回）</li>
+    <li>テストみたいに、さいごの問題まで ぜんぶ書く。</li>
+    <li>書きおわったら、おうちの人が まとめて まるつけ。</li>
+    <li>❌ の問題は、おてほんを なぞって なおす。</li>
+    <li>つぎは ❌ だった問題だけを もう一回 ぜんぶ書く。</li>
+    <li>ぜんぶ 見ないで書けたら クリア！（ヒントを見た問題は、つぎの回に もう一回）</li>
    </ol>
   </div>
   <div class="box">
@@ -102,34 +111,47 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
   <span class="pill" id="roundLabel"></span>
   <span class="pill" id="countLabel"></span>
   <span class="grow"></span>
-  <button class="mini hidden" id="undoGrade">↩ さっきの まるつけを なおす</button>
   <span class="pill" id="clearLabel"></span>
  </div>
- <div class="stage">
-  <div class="prompt">
-   <div class="qno" id="qno"></div>
-   <div class="sentence" id="sentence"></div>
-   <div class="okuri" id="okuri"></div>
-   <div class="msg" id="msg"></div>
+ <div class="prompt">
+  <div class="qno" id="qno"></div>
+  <div class="sentence" id="sentence"></div>
+  <div class="okuri" id="okuri"></div>
+ </div>
+ <div class="canvasWrap" id="canvasWrap"><canvas id="canvas"></canvas></div>
+ <div class="msg" id="msg"></div>
+ <div class="tools" id="toolsWrite">
+  <button id="prev">◀ まえ</button>
+  <button id="undo">1つ もどす</button>
+  <button id="clear">けす</button>
+  <button id="hint">💡 ヒント</button>
+  <button class="main" id="next">つぎ ▶</button>
+ </div>
+ <div class="tools hidden" id="toolsFix">
+  <button id="fixClear">けして もう一回</button>
+  <button class="main" id="fixDone">なぞれた！ つぎへ ▶</button>
+ </div>
+</section>
+
+<section class="screen scroll" id="handover">
+ <div class="wrap">
+  <h1>✏️ ぜんぶ 書けたね！</h1>
+  <p class="sub" id="handoverSub"></p>
+  <button class="big" id="handoverGo">👪 おうちの人：まるつけを はじめる ▶</button>
+  <button class="plain" id="handoverBack">書いた問題を 見なおす</button>
+ </div>
+</section>
+
+<section class="screen scroll" id="grade">
+ <div class="wrap">
+  <div class="gradeBar">
+   <h2 id="gradeHead"></h2>
+   <button class="mini" id="gradeAllOk">のこりを ぜんぶ ⭕</button>
   </div>
-  <div class="board">
-   <div class="canvasWrap" id="canvasWrap"><canvas id="canvas"></canvas></div>
-   <div class="adult invisible" id="adultNote">👪 おうちの人が まるつけしてね</div>
-   <div class="tools" id="toolsWrite">
-    <button id="undo">1つ もどす</button>
-    <button id="clear">けす</button>
-    <button id="hint">💡 ヒント</button>
-    <button class="main" id="check">こたえあわせ ▶</button>
-   </div>
-   <div class="tools hidden" id="toolsGrade">
-    <button class="ng" id="gradeNg">❌ もういちど</button>
-    <button class="ok" id="gradeOk">⭕ せいかい</button>
-   </div>
-   <div class="tools hidden" id="toolsTrace">
-    <button id="traceClear">けして もう一回</button>
-    <button class="main" id="traceDone">なぞれた！ つぎへ ▶</button>
-   </div>
-  </div>
+  <p class="sub" style="text-align:left;margin-bottom:8px">書いた字と こたえを くらべて、⭕ か ❌ をおしてください。💡は ヒントを見た問題です（⭕ でも つぎの回に もう一回 出ます）。</p>
+  <div class="grid" id="grid"></div>
+  <button class="big" id="gradeDone"></button>
+  <button class="plain" id="gradeBack">はじめの画面へ（まるつけは とちゅうまで のこります）</button>
  </div>
 </section>
 
@@ -155,9 +177,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 <script src="../chapter4/kanji-strokes.js"></script>
 <script>
 "use strict";
-/* 再テスト特訓。テストの答えたしかめシートの50問を、
- * 1周目は全部 → 2周目からは ❌・ヒントを見た問題だけ、をくり返し、
- * 全問を1回ずつ「見ないで書けた」になったらクリア。採点はおとなが ⭕/❌ をつける。
+/* 再テスト特訓。テストの答えたしかめシートの問題を、テストと同じように
+ *   1. 子どもが全問を書く（答えは出さない）
+ *   2. おとながまとめて ⭕/❌（書いた字と正解を並べて見る）
+ *   3. ❌（とヒントを見た問題）は お手本をなぞって直す
+ *   4. 次の回は ❌・ヒントの問題だけを全部書く
+ * をくり返し、全問を1回ずつ「見ないで書けた」になったらクリア。
  * 問題文は テストと同じ表記。t は線の部分（かな）、a は書く答え（送りがなも含む）。 */
 const SHEETS={
  "j2-9-10":{title:"九・十月の漢字のまとめ（J2）",items:[
@@ -216,189 +241,247 @@ const SHEETS={
 const SHEET_ID="j2-9-10",SHEET=SHEETS[SHEET_ID],ITEMS=new Map(SHEET.items.map(q=>[q.n,q]));
 const KEY="kanjiQuestRetest_v1";
 const $=id=>document.getElementById(id);
+const GAP=.06; // 書くマスどうしのすき間（マスの大きさに対する割合）。筆跡はマス1つ＝1の単位で持つ
 
-/* ---------- 保存（kanjiQuest で始まるキーなので、セーブデータ移行の対象になる） ---------- */
-function freshSheet(){return{round:1,queue:SHEET.items.map(q=>q.n),pos:0,next:[],cleared:[],miss:{},rounds:[]}}
+/* ---------- 保存（kanjiQuest で始まるキーなので、セーブデータ移行の対象になる） ----------
+ * sheet: {round, phase:"write"|"grade"|"fix", queue:[問題番号], pos, ink:{n:筆跡}, hint:{n:true},
+ *         marks:{n:"ok"|"ng"}, fix:[n], fixPos, cleared:[n], miss:{n:回数}, rounds:[{total,ok}]} */
+function freshSheet(){return{round:1,phase:"write",queue:SHEET.items.map(q=>q.n),pos:0,ink:{},hint:{},marks:{},fix:[],fixPos:0,cleared:[],miss:{},rounds:[]}}
 function loadAll(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.v===1&&v.sheets)return v}catch{}return{v:1,sheets:{}}}
 let store=loadAll();
-function validSheet(s){return s&&Array.isArray(s.queue)&&Array.isArray(s.next)&&Array.isArray(s.cleared)&&Number.isInteger(s.pos)&&s.queue.every(n=>ITEMS.has(n))}
-let sheet=validSheet(store.sheets[SHEET_ID])?store.sheets[SHEET_ID]:freshSheet();
+// 1問ずつ採点していた前の形（phase なし）からの移行：まだクリアしていない問題を、次に書く回として残す。
+function migrate(s){
+ if(!s||!Array.isArray(s.queue)||!Array.isArray(s.cleared))return freshSheet();
+ const cleared=s.cleared.filter(n=>ITEMS.has(n)),miss={};
+ for(const [k,v] of Object.entries(s.miss||{}))if(ITEMS.has(+k)&&v>0)miss[k]=v;
+ if(s.phase&&["write","grade","fix","done"].includes(s.phase)&&s.queue.every(n=>ITEMS.has(n))&&Number.isInteger(s.pos))
+  return Object.assign(freshSheet(),s,{cleared,miss,ink:s.ink||{},hint:s.hint||{},marks:s.marks||{},fix:Array.isArray(s.fix)?s.fix:[],fixPos:s.fixPos|0});
+ const ok=new Set(cleared),rest=SHEET.items.map(q=>q.n).filter(n=>!ok.has(n));
+ return Object.assign(freshSheet(),{round:Math.max(1,s.round|0),queue:rest,cleared,miss,rounds:Array.isArray(s.rounds)?s.rounds:[]});
+}
+let sheet=migrate(store.sheets[SHEET_ID]);
 function save(){store.sheets[SHEET_ID]=sheet;try{localStorage.setItem(KEY,JSON.stringify(store))}catch{}}
 
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function roundDone(){return sheet.pos>=sheet.queue.length}
 function allClear(){return sheet.cleared.length>=SHEET.items.length}
+const esc=t=>t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]);
+const sentenceHtml=q=>`${esc(q.pre)}<span class="target">${esc(q.t)}</span>${esc(q.post)}`;
 
 /* ---------- 画面切り替え ---------- */
-function show(id){for(const s of document.querySelectorAll(".screen"))s.classList.toggle("active",s.id===id);if(id==="play")requestAnimationFrame(resize)}
+function show(id){for(const s of document.querySelectorAll(".screen"))s.classList.toggle("active",s.id===id);if(id==="play")requestAnimationFrame(resize);$(id).scrollTop=0}
 
 function renderHome(){
- $("sheetTitle").textContent=SHEET.title+"・50問";
- const ok=new Set(sheet.cleared),left=new Set(sheet.next);
- $("progressHead").textContent=allClear()?"🎉 ぜんぶ クリア！":`クリア ${ok.size} / ${SHEET.items.length}（${sheet.round}周目）`;
- $("dots").innerHTML=SHEET.items.map(q=>`<div class="dot ${ok.has(q.n)?"ok":left.has(q.n)?"left":""}">${q.n}</div>`).join("");
- const started=sheet.pos>0||sheet.round>1;
- $("start").textContent=allClear()?"もう一回 さいしょから とっくんする":roundDone()?"つぎの周へ すすむ ▶":started?`つづきから（${sheet.round}周目 ${sheet.pos+1}問目）▶`:"とっくん スタート ▶";
+ $("sheetTitle").textContent=SHEET.title+"・"+SHEET.items.length+"問";
+ const ok=new Set(sheet.cleared),left=new Set(allClear()?[]:sheet.queue);
+ $("progressHead").textContent=allClear()?"🎉 ぜんぶ クリア！":`クリア ${ok.size} / ${SHEET.items.length}（${sheet.round}回目）`;
+ $("dots").innerHTML=SHEET.items.map(q=>`<div class="dot ${ok.has(q.n)?"ok":left.has(q.n)&&sheet.round>1?"left":""}">${q.n}</div>`).join("");
+ const started=sheet.round>1||sheet.pos>0||sheet.cleared.length>0||Object.keys(sheet.ink).length>0||sheet.phase!=="write";
+ $("start").textContent=allClear()?"もう一回 さいしょから とっくんする"
+  :sheet.phase==="grade"?"👪 まるつけの つづき ▶"
+  :sheet.phase==="fix"?"なおしの つづき ▶"
+  :started?`つづきから（${sheet.round}回目 ${sheet.pos+1}問目）▶`:"とっくん スタート ▶";
  $("resetSheet").classList.toggle("hidden",!started);
 }
 $("start").onclick=()=>{
  if(allClear()){sheet=freshSheet();save()}
- if(roundDone())return showSummary();
- startQuestion();
+ if(sheet.phase==="grade")return openGrade();
+ if(sheet.phase==="fix")return startFix();
+ startWrite();
 };
 $("resetSheet").onclick=()=>{
  if(!confirm("この再テスト特訓の記録を消して、1問目からやりなおしますか？（ほかの章の記録は消えません）"))return;
  sheet=freshSheet();save();renderHome();
 };
 
-/* ---------- 書くマスと答えのマス ---------- */
+/* ---------- 書くマス ---------- */
 const canvas=$("canvas"),ctx=canvas.getContext("2d"),STROKES=globalThis.KANJI_STROKES||{};
-let L=null;            // 配置：マスの大きさ、書く段・答えの段の位置
-let strokes=[],cur=null,activePointer=null;  // 筆跡は マス1つ＝1 の単位で持つ（画面の大きさが変わっても形を保つ）
-let phase="write",answerShown=false,hintTimer=null,hinted=false,q=null,lastGrade=null;
+let L=null,q=null,strokes=[],cur=null,activePointer=null,hintTimer=null,mode="write";
 
 function layout(){
- const r=$("canvasWrap").getBoundingClientRect(),n=[...q.a].length,cols=Math.max(n,2),pad=18,gap=12,label=26,rowGap=22;
- const S=Math.floor(Math.min((r.width-pad*2-gap*(cols-1))/cols,(r.height-pad*2-label*2-rowGap)/2,280));
- const w=S*n+gap*(n-1),x0=(r.width-w)/2,yW=pad+label,yA=yW+S+rowGap+label;
- return{W:r.width,H:r.height,S,n,gap,x0,yW,yA,label};
+ const r=$("canvasWrap").getBoundingClientRect(),n=[...q.a].length,pad=14;
+ const S=Math.floor(Math.min((r.width-pad*2)/(n+GAP*(n-1)),r.height-pad*2));
+ const w=S*(n+GAP*(n-1));
+ return{W:r.width,H:r.height,S,n,x0:(r.width-w)/2,y0:(r.height-S)/2};
 }
-function cellX(i){return L.x0+i*(L.S+L.gap)}
 function resize(){
  if(!q||!$("play").classList.contains("active"))return;
  const dpr=window.devicePixelRatio||1;L=layout();
  canvas.width=Math.round(L.W*dpr);canvas.height=Math.round(L.H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);redraw();
 }
-function drawCell(x,y,S,fill){
- ctx.save();ctx.fillStyle=fill;ctx.fillRect(x,y,S,S);ctx.strokeStyle="#8aa0b8";ctx.lineWidth=2;ctx.strokeRect(x,y,S,S);
- ctx.setLineDash([6,6]);ctx.strokeStyle="#c9d5e2";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x+S/2,y+4);ctx.lineTo(x+S/2,y+S-4);ctx.moveTo(x+4,y+S/2);ctx.lineTo(x+S-4,y+S/2);ctx.stroke();ctx.restore();
+function drawCell(c,x,y,S,fill){
+ c.save();c.fillStyle=fill;c.fillRect(x,y,S,S);c.strokeStyle="#8aa0b8";c.lineWidth=Math.max(1.5,S*.008);c.strokeRect(x,y,S,S);
+ c.setLineDash([S*.025,S*.025]);c.strokeStyle="#c9d5e2";c.lineWidth=1.2;c.beginPath();c.moveTo(x+S/2,y+4);c.lineTo(x+S/2,y+S-4);c.moveTo(x+4,y+S/2);c.lineTo(x+S-4,y+S/2);c.stroke();c.restore();
 }
-function drawGlyph(ch,x,y,S,color,width){
- const paths=STROKES[ch];ctx.save();
+function drawGlyph(c,ch,x,y,S,color,width){
+ const paths=STROKES[ch];c.save();
  if(paths&&typeof Path2D!=="undefined"){
-  ctx.translate(x,y);ctx.scale(S/109,S/109);ctx.strokeStyle=color;ctx.lineWidth=width*109/S;ctx.lineCap="round";ctx.lineJoin="round";
-  for(const d of paths)ctx.stroke(new Path2D(d));
- }else{ctx.fillStyle=color;ctx.font=`${Math.round(S*.78)}px "UD Digi Kyokasho N-R","YuKyokasho","Hiragino Mincho ProN",serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(ch,x+S/2,y+S*.53)}
- ctx.restore();
+  c.translate(x,y);c.scale(S/109,S/109);c.strokeStyle=color;c.lineWidth=width*109/S;c.lineCap="round";c.lineJoin="round";
+  for(const d of paths)c.stroke(new Path2D(d));
+ }else{c.fillStyle=color;c.font=`${Math.round(S*.78)}px "UD Digi Kyokasho N-R","YuKyokasho","Hiragino Mincho ProN",serif`;c.textAlign="center";c.textBaseline="middle";c.fillText(ch,x+S/2,y+S*.53)}
+ c.restore();
 }
-function redraw(){
- if(!L)return;const {S}=L,chars=[...q.a];
- ctx.clearRect(0,0,L.W,L.H);
- ctx.fillStyle="#6b7a8a";ctx.font="bold 16px -apple-system,'Hiragino Sans',sans-serif";ctx.textBaseline="bottom";ctx.textAlign="left";
- ctx.fillText("✏️ ここに 書く",L.x0,L.yW-6);ctx.fillText(answerShown?"こたえ":"こたえ（こたえあわせで 出るよ）",L.x0,L.yA-6);
- chars.forEach((ch,i)=>{
-  drawCell(cellX(i),L.yW,S,"#ffffff");
-  if(phase==="trace")drawGlyph(ch,cellX(i),L.yW,S,"#f3b9b3",S*.075);
-  drawCell(cellX(i),L.yA,S,answerShown?"#fff7f3":"#f2f5f9");
-  if(answerShown)drawGlyph(ch,cellX(i),L.yA,S,"#d23b3b",S*.05);
- });
- ctx.save();ctx.strokeStyle="#1d2b3a";ctx.fillStyle="#1d2b3a";ctx.lineWidth=Math.max(4,S*.045);ctx.lineCap="round";ctx.lineJoin="round";
- for(const s of cur?[...strokes,cur]:strokes){
-  const p=s.map(([u,v])=>[L.x0+u*S,L.yW+v*S]);
-  if(p.length===1){ctx.beginPath();ctx.arc(p[0][0],p[0][1],ctx.lineWidth/2,0,Math.PI*2);ctx.fill();continue}
-  ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)ctx.lineTo(p[i][0],p[i][1]);ctx.stroke();
+function drawInk(c,list,x0,y0,S){
+ c.save();c.strokeStyle="#1d2b3a";c.fillStyle="#1d2b3a";c.lineWidth=Math.max(2,S*.045);c.lineCap="round";c.lineJoin="round";
+ for(const s of list){
+  if(s.length===1){c.beginPath();c.arc(x0+s[0][0]*S,y0+s[0][1]*S,c.lineWidth/2,0,Math.PI*2);c.fill();continue}
+  c.beginPath();c.moveTo(x0+s[0][0]*S,y0+s[0][1]*S);for(let i=1;i<s.length;i++)c.lineTo(x0+s[i][0]*S,y0+s[i][1]*S);c.stroke();
  }
- ctx.restore();
+ c.restore();
 }
-function canInk(){return (phase==="write"&&!hintTimer)||phase==="trace"}
-function pt(e){const r=canvas.getBoundingClientRect();return[(e.clientX-r.left-L.x0)/L.S,(e.clientY-r.top-L.yW)/L.S]}
+const cellX=(x0,S,i)=>x0+i*S*(1+GAP);
+function redraw(){
+ if(!L)return;const {S}=L,showModel=mode==="fix"||Boolean(hintTimer);
+ ctx.clearRect(0,0,L.W,L.H);
+ [...q.a].forEach((ch,i)=>{const x=cellX(L.x0,S,i);drawCell(ctx,x,L.y0,S,"#ffffff");if(showModel)drawGlyph(ctx,ch,x,L.y0,S,mode==="fix"?"#f3b9b3":"#f6cfa0",S*.075)});
+ drawInk(ctx,cur?[...strokes,cur]:strokes,L.x0,L.y0,S);
+}
+function canInk(){return !hintTimer}
+function pt(e){const r=canvas.getBoundingClientRect();return[(e.clientX-r.left-L.x0)/L.S,(e.clientY-r.top-L.y0)/L.S]}
 canvas.addEventListener("pointerdown",e=>{
- if(!canInk()||activePointer!==null||!L)return;
- const [u,v]=pt(e);if(v>1.25)return; // 答えの段からは書き始めない
- e.preventDefault();activePointer=e.pointerId;cur=[[u,v]];try{canvas.setPointerCapture(e.pointerId)}catch{}redraw();
+ if(!L||!canInk()||activePointer!==null)return;
+ e.preventDefault();activePointer=e.pointerId;cur=[pt(e)];try{canvas.setPointerCapture(e.pointerId)}catch{}redraw();
 });
 canvas.addEventListener("pointermove",e=>{
  if(e.pointerId!==activePointer||!cur)return;e.preventDefault();
- const list=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of list)cur.push(pt(ev));redraw();
+ for(const ev of e.getCoalescedEvents?e.getCoalescedEvents():[e]){const p=pt(ev),l=cur[cur.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>.004)cur.push(p)}
+ redraw();
 });
-function endStroke(e){if(e&&e.pointerId!==activePointer)return;if(cur&&cur.length)strokes.push(cur);cur=null;activePointer=null;redraw()}
+function endStroke(e){
+ if(e&&e.pointerId!==activePointer)return;
+ if(cur&&cur.length){strokes.push(cur.map(([u,v])=>[Math.round(u*1000)/1000,Math.round(v*1000)/1000]));storeInk()}
+ cur=null;activePointer=null;redraw();
+}
 canvas.addEventListener("pointerup",endStroke);canvas.addEventListener("pointercancel",endStroke);
 for(const t of ["touchstart","touchmove"])canvas.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 for(const t of ["gesturestart","selectstart","contextmenu"])document.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
 addEventListener("resize",resize);if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>requestAnimationFrame(resize)).observe($("canvasWrap"));
+// 書いている回の筆跡は、1画ごとに保存する（やすんでも、まるつけで見られるように）。なおしのなぞりは残さない。
+function storeInk(){if(mode!=="write")return;if(strokes.length)sheet.ink[q.n]=strokes;else delete sheet.ink[q.n];save()}
 
-/* ---------- 1問の流れ：書く → こたえあわせ（おとなが採点）→ ❌ ならなぞる ---------- */
-function msg(text,type){const m=$("msg");m.textContent=text;m.className="msg"+(type?" "+type:"")}
-function setPhase(p){
- phase=p;
- $("toolsWrite").classList.toggle("hidden",p!=="write");$("toolsGrade").classList.toggle("hidden",p!=="grade");$("toolsTrace").classList.toggle("hidden",p!=="trace");
- $("adultNote").classList.toggle("invisible",p!=="grade");
+/* ---------- 1. 全問を書く ---------- */
+function msg(t){$("msg").textContent=t}
+function setQuestion(n,label){
+ q=ITEMS.get(n);cur=null;clearTimeout(hintTimer);hintTimer=null;
+ $("qno").textContent=label;$("sentence").innerHTML=sentenceHtml(q);
+ const chars=[...q.a];$("okuri").textContent=chars.length>1&&!/\p{Script=Han}/u.test(chars.slice(1).join(""))?"送りがなも\n書こう":"";
+ $("roundLabel").textContent=`${sheet.round}回目`;$("clearLabel").textContent=`⭐ クリア ${sheet.cleared.length}/${SHEET.items.length}`;
 }
-function header(){
- $("roundLabel").textContent=`${sheet.round}周目`;
- $("countLabel").textContent=`${Math.min(sheet.pos+1,sheet.queue.length)} / ${sheet.queue.length}問`;
- $("clearLabel").textContent=`⭐ クリア ${sheet.cleared.length}/${SHEET.items.length}`;
- $("undoGrade").classList.toggle("hidden",!lastGrade);
+function startWrite(){
+ mode="write";if(sheet.pos>=sheet.queue.length)sheet.pos=sheet.queue.length-1;
+ $("toolsWrite").classList.remove("hidden");$("toolsFix").classList.add("hidden");
+ show("play");loadWrite();
 }
-function startQuestion(){
- if(roundDone())return showSummary();
- q=ITEMS.get(sheet.queue[sheet.pos]);strokes=[];cur=null;answerShown=false;hinted=false;clearTimeout(hintTimer);hintTimer=null;
- const esc=t=>t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]);
- $("qno").textContent=`第${q.n}問`+(sheet.round>1?`（${sheet.round}回目のチャレンジ）`:"");
- $("sentence").innerHTML=`${esc(q.pre)}<span class="target">${esc(q.t)}</span>${esc(q.post)}`;
- const len=[...q.a].length;
- $("okuri").textContent=len>1&&!/\p{Script=Han}/u.test([...q.a].slice(1).join(""))?"※ 送りがなも 書こう":"";
- setPhase("write");header();
- msg(`赤い線の「${q.t}」を 漢字で書こう。`+(len>1?`（${len}マス）`:""));
- show("play");resize();
+function loadWrite(){
+ const n=sheet.queue[sheet.pos];setQuestion(n,`第${n}問`);
+ strokes=(sheet.ink[n]||[]).map(s=>s.slice());
+ $("countLabel").textContent=`${sheet.pos+1} / ${sheet.queue.length}問`;
+ $("prev").disabled=sheet.pos===0;$("hint").disabled=false;
+ $("next").textContent=sheet.pos===sheet.queue.length-1?"おわり ✔":"つぎ ▶";
+ msg(sheet.hint[n]?"💡 ヒントを見た問題だよ。":"赤い線のところを 漢字で書こう。");
+ resize();
 }
-$("undo").onclick=()=>{strokes.pop();redraw()};
-$("clear").onclick=()=>{strokes=[];redraw()};
+function go(d){if(cur)endStroke();storeInk();sheet.pos+=d;save();loadWrite()}
+$("prev").onclick=()=>{if(sheet.pos>0)go(-1)};
+$("next").onclick=()=>{
+ if(sheet.pos<sheet.queue.length-1)return go(1);
+ if(cur)endStroke();storeInk();
+ const blank=sheet.queue.filter(n=>!sheet.ink[n]).length;
+ if(blank&&!confirm(`まだ 書いていない問題が ${blank}問 あるよ。おわりにする？`))return;
+ sheet.phase="grade";sheet.marks={};save();
+ $("handoverSub").textContent=`${sheet.queue.length}問、さいごまで がんばったね！ ここから おうちの人の ばん。iPadを わたしてね。`;
+ show("handover");
+};
+$("undo").onclick=()=>{if(mode!=="write"||hintTimer)return;strokes.pop();storeInk();redraw()};
+$("clear").onclick=()=>{if(mode!=="write"||hintTimer)return;strokes=[];storeInk();redraw()};
 $("hint").onclick=()=>{
- if(hintTimer)return;hinted=true;answerShown=true;$("hint").disabled=true;redraw();
- msg("3びょうだけ 見せるよ。よく見て おぼえよう！（ヒントを見た問題は、あとで もう一回 出るよ）","warn");
- hintTimer=setTimeout(()=>{hintTimer=null;answerShown=false;$("hint").disabled=false;redraw();msg("さあ、書いてみよう！")},3000);
+ if(hintTimer)return;sheet.hint[q.n]=true;save();$("hint").disabled=true;
+ hintTimer=setTimeout(()=>{hintTimer=null;$("hint").disabled=false;redraw();msg("さあ、書いてみよう！")},3000);
+ msg("3びょうだけ 見せるよ。よく見て おぼえよう！");redraw();
 };
-$("check").onclick=()=>{
- if(cur)endStroke();clearTimeout(hintTimer);hintTimer=null;$("hint").disabled=false;
- answerShown=true;setPhase("grade");redraw();
- $("gradeOk").textContent=hinted?"⭕ あってた（ヒントつき）":"⭕ せいかい";
- msg(strokes.length?"こたえと くらべてみよう。":"書いていなくても だいじょうぶ。こたえを見て おぼえよう。");
-};
-function grade(ok){
- lastGrade={snap:JSON.stringify(sheet),strokes:strokes.slice(),hinted};
- const n=q.n;
- if(ok&&!hinted){if(!sheet.cleared.includes(n))sheet.cleared.push(n)}
- else{if(!sheet.next.includes(n))sheet.next.push(n);if(!ok)sheet.miss[n]=(sheet.miss[n]||0)+1}
- if(ok){sheet.pos++;save();setPhase("wait");pop(hinted?"👍":"⭕");if(hinted)msg("あってたね！ ヒントなしで もう一回 書こうね。","good");setTimeout(startQuestion,hinted?900:650);header();return}
- save();header();
- strokes=[];setPhase("trace");redraw();
- msg(`おしい！「${q.a}」を おてほんの上から なぞって おぼえよう。`,"warn");
-}
-$("gradeOk").onclick=()=>grade(true);
-$("gradeNg").onclick=()=>grade(false);
-$("traceClear").onclick=()=>{strokes=[];redraw()};
-$("traceDone").onclick=()=>{sheet.pos++;save();startQuestion()};
-$("undoGrade").onclick=()=>{
- if(!lastGrade)return;sheet=JSON.parse(lastGrade.snap);save();
- const saved=lastGrade;lastGrade=null;
- startQuestion();strokes=saved.strokes;hinted=saved.hinted;answerShown=true;setPhase("grade");
- $("gradeOk").textContent=hinted?"⭕ あってた（ヒントつき）":"⭕ せいかい";msg("もう一回 まるつけしてね。");redraw();
-};
-$("toHome").onclick=()=>{clearTimeout(hintTimer);hintTimer=null;lastGrade=null;q=null;renderHome();show("home")};
-function pop(t){const p=$("pop");p.textContent=t;p.classList.add("show");setTimeout(()=>p.classList.remove("show"),520)}
+$("toHome").onclick=()=>{if(cur)endStroke();clearTimeout(hintTimer);hintTimer=null;q=null;renderHome();show("home")};
+$("handoverBack").onclick=()=>{sheet.phase="write";save();startWrite()};
+$("handoverGo").onclick=openGrade;
 
-/* ---------- 1周おわり ---------- */
+/* ---------- 2. おとながまとめて まるつけ ---------- */
+function openGrade(){
+ show("grade");const grid=$("grid");
+ grid.innerHTML=sheet.queue.map(n=>{const it=ITEMS.get(n);return`<div class="card" data-n="${n}"><div class="head"><b>${n}</b>${sentenceHtml(it)}${sheet.hint[n]?'<span class="hintTag">💡ヒント</span>':""}</div>
+  <div class="pair"><figure><figcaption>書いた字</figcaption><canvas class="cInk"></canvas></figure><figure><figcaption>こたえ</figcaption><canvas class="cAns"></canvas></figure></div>
+  <div class="marks"><button class="mOk">⭕</button><button class="mNg">❌</button></div></div>`}).join("");
+ const dpr=window.devicePixelRatio||1;
+ for(const card of grid.children){
+  const n=+card.dataset.n,it=ITEMS.get(n),k=[...it.a].length,inner=card.clientWidth-32;
+  // 書いた字と答えが横に並ぶならその大きさで、並ばなければ上下に並べて大きく見せる
+  const side=Math.floor((inner-14)/2/(k+GAP*(k-1))),stack=Math.floor(inner/(k+GAP*(k-1)));
+  const S=Math.min(150,side>=95?side:Math.min(stack,130)),w=Math.ceil(S*(k+GAP*(k-1)));
+  for(const [cls,draw] of [["cInk",c=>{drawInk(c,sheet.ink[n]||[],0,0,S)}],["cAns",c=>{[...it.a].forEach((ch,i)=>drawGlyph(c,ch,cellX(0,S,i),0,S,"#d23b3b",S*.05))}]]){
+   const cv=card.querySelector("."+cls),c=cv.getContext("2d");cv.width=w*dpr;cv.height=S*dpr;cv.style.width=w+"px";cv.style.height=S+"px";c.setTransform(dpr,0,0,dpr,0,0);
+   [...it.a].forEach((_,i)=>drawCell(c,cellX(0,S,i),0,S,cls==="cAns"?"#fff7f3":"#fff"));draw(c);
+  }
+  card.querySelector(".mOk").onclick=()=>mark(n,"ok");card.querySelector(".mNg").onclick=()=>mark(n,"ng");
+ }
+ refreshGrade();
+}
+function mark(n,v){sheet.marks[n]=v;save();refreshGrade()}
+function refreshGrade(){
+ for(const card of $("grid").children){const v=sheet.marks[card.dataset.n];card.classList.toggle("ok",v==="ok");card.classList.toggle("ng",v==="ng")}
+ const done=sheet.queue.filter(n=>sheet.marks[n]).length,ng=sheet.queue.filter(n=>sheet.marks[n]==="ng").length;
+ $("gradeHead").textContent=`👪 まるつけ ${done} / ${sheet.queue.length}（❌ ${ng}）`;
+ $("gradeAllOk").disabled=done===sheet.queue.length;
+ $("gradeDone").disabled=done<sheet.queue.length;
+ $("gradeDone").textContent=done<sheet.queue.length?`あと ${sheet.queue.length-done}問 まるつけしてね`:"まるつけ おわり ▶";
+}
+$("gradeAllOk").onclick=()=>{for(const n of sheet.queue)if(!sheet.marks[n])sheet.marks[n]="ok";save();refreshGrade()};
+$("gradeBack").onclick=()=>{renderHome();show("home")};
+$("gradeDone").onclick=()=>{
+ const fix=[];
+ for(const n of sheet.queue){
+  const ok=sheet.marks[n]==="ok";
+  if(ok&&!sheet.hint[n]){if(!sheet.cleared.includes(n))sheet.cleared.push(n)}
+  else fix.push(n);
+  if(!ok)sheet.miss[n]=(sheet.miss[n]||0)+1;
+ }
+ sheet.rounds[sheet.round-1]={total:sheet.queue.length,ok:sheet.queue.length-fix.length};
+ sheet.fix=fix;sheet.fixPos=0;sheet.phase=fix.length?"fix":"done";save();
+ if(fix.length)startFix();else showSummary();
+};
+
+/* ---------- 3. ❌ をなぞって直す ---------- */
+function startFix(){
+ mode="fix";$("toolsWrite").classList.add("hidden");$("toolsFix").classList.remove("hidden");show("play");loadFix();
+}
+function loadFix(){
+ if(sheet.fixPos>=sheet.fix.length)return showSummary();
+ const n=sheet.fix[sheet.fixPos];setQuestion(n,`なおし`);strokes=[];
+ $("countLabel").textContent=`なおし ${sheet.fixPos+1} / ${sheet.fix.length}`;
+ msg(sheet.marks[n]==="ok"?`「${ITEMS.get(n).a}」 あってたね！ もう一回 なぞって、つぎは 見ないで書こう。`:`「${ITEMS.get(n).a}」を おてほんの上から なぞって おぼえよう。`);
+ resize();
+}
+$("fixClear").onclick=()=>{strokes=[];redraw()};
+$("fixDone").onclick=()=>{sheet.fixPos++;save();loadFix()};
+
+/* ---------- 4. 回のおわり ---------- */
 function showSummary(){
- lastGrade=null;
- const total=sheet.queue.length,left=sheet.next.length,okNow=total-left;
- if(!sheet.rounds[sheet.round-1])sheet.rounds[sheet.round-1]={total,ok:okNow};save();
+ const total=sheet.queue.length,left=sheet.fix.length;
  const chips=ns=>ns.map(n=>{const it=ITEMS.get(n),m=sheet.miss[n]||0;return`<span class="chip">${n}. ${it.a}${m?`<small>×${m}</small>`:""}</span>`}).join("");
- const missList=allClear()?Object.keys(sheet.miss).map(Number).sort((a,b)=>sheet.miss[b]-sheet.miss[a]||a-b):[];
+ const missList=Object.keys(sheet.miss).map(Number).sort((a,b)=>sheet.miss[b]-sheet.miss[a]||a-b);
  if(allClear()){
   $("sumTitle").textContent="🎉 ぜんぶ クリア！";
-  $("sumSub").textContent=`${SHEET.items.length}問 ぜんぶ、見ないで書けたよ。${sheet.round}周 がんばったね！ あしたの テスト、きっと だいじょうぶ！`;
-  $("sumLeftBox").classList.add("hidden");$("sumNext").textContent="はじめの画面へ";
-  $("sumNext").onclick=()=>{renderHome();show("home")};$("sumHome").classList.add("hidden");
+  $("sumSub").textContent=`${SHEET.items.length}問 ぜんぶ、見ないで書けたよ。${sheet.round}回 がんばったね！ あしたの テスト、きっと だいじょうぶ！`;
+  $("sumLeftBox").classList.add("hidden");$("sumHome").classList.add("hidden");$("sumNext").textContent="はじめの画面へ";
+  $("sumNext").onclick=()=>{renderHome();show("home")};
  }else{
-  $("sumTitle").textContent=`${sheet.round}周目 おわり！`;
-  $("sumSub").textContent=`${total}問中 ${okNow}問 クリア！ のこり ${left}問。あと少し！`;
-  $("sumLeftBox").classList.remove("hidden");$("sumHome").classList.remove("hidden");$("sumLeft").innerHTML=chips(sheet.next.slice().sort((a,b)=>a-b));
-  $("sumNext").textContent=`のこり ${left}問に チャレンジ ▶`;
-  $("sumNext").onclick=()=>{sheet.round++;sheet.queue=shuffle(sheet.next);sheet.next=[];sheet.pos=0;save();startQuestion()};
+  $("sumTitle").textContent=`${sheet.round}回目 おわり！`;
+  $("sumSub").textContent=`${total}問中 ${total-left}問 クリア！ のこり ${left}問。あと少し！`;
+  $("sumLeftBox").classList.remove("hidden");$("sumHome").classList.remove("hidden");$("sumLeft").innerHTML=chips(sheet.fix.slice().sort((a,b)=>a-b));
+  $("sumNext").textContent=`のこり ${left}問を ぜんぶ書く ▶`;
+  $("sumNext").onclick=nextRound;
  }
  $("sumMissBox").classList.toggle("hidden",!missList.length);$("sumMiss").innerHTML=chips(missList);
  show("summary");
+}
+function nextRound(){
+ sheet=Object.assign(sheet,{round:sheet.round+1,phase:"write",queue:shuffle(sheet.fix),pos:0,ink:{},hint:{},marks:{},fix:[],fixPos:0});save();startWrite();
 }
 $("sumHome").onclick=()=>{renderHome();show("home")};
 
