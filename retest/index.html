@@ -246,20 +246,16 @@ const GAP=.06; // 書くマスどうしのすき間（マスの大きさに対�
 /* ---------- 保存（kanjiQuest で始まるキーなので、セーブデータ移行の対象になる） ----------
  * sheet: {round, phase:"write"|"grade"|"fix", queue:[問題番号], pos, ink:{n:筆跡}, hint:{n:true},
  *         marks:{n:"ok"|"ng"}, fix:[n], fixPos, cleared:[n], miss:{n:回数}, rounds:[{total,ok}]} */
-function freshSheet(){return{round:1,phase:"write",queue:SHEET.items.map(q=>q.n),pos:0,ink:{},hint:{},marks:{},fix:[],fixPos:0,cleared:[],miss:{},rounds:[]}}
+function freshSheet(){return{fmt:2,round:1,phase:"write",queue:SHEET.items.map(q=>q.n),pos:0,ink:{},hint:{},marks:{},fix:[],fixPos:0,cleared:[],miss:{},rounds:[]}}
 function loadAll(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.v===1&&v.sheets)return v}catch{}return{v:1,sheets:{}}}
 let store=loadAll();
-// 1問ずつ採点していた前の形（phase なし）からの移行：まだクリアしていない問題を、次に書く回として残す。
+// fmt:2 より前の記録（子どもの自己採点で進んだもの）は引き継がず、1回だけ白紙に戻す。
 function migrate(s){
- if(!s||!Array.isArray(s.queue)||!Array.isArray(s.cleared))return freshSheet();
- const cleared=s.cleared.filter(n=>ITEMS.has(n)),miss={};
- for(const [k,v] of Object.entries(s.miss||{}))if(ITEMS.has(+k)&&v>0)miss[k]=v;
- if(s.phase&&["write","grade","fix","done"].includes(s.phase)&&s.queue.every(n=>ITEMS.has(n))&&Number.isInteger(s.pos))
-  return Object.assign(freshSheet(),s,{cleared,miss,ink:s.ink||{},hint:s.hint||{},marks:s.marks||{},fix:Array.isArray(s.fix)?s.fix:[],fixPos:s.fixPos|0});
- const ok=new Set(cleared),rest=SHEET.items.map(q=>q.n).filter(n=>!ok.has(n));
- return Object.assign(freshSheet(),{round:Math.max(1,s.round|0),queue:rest,cleared,miss,rounds:Array.isArray(s.rounds)?s.rounds:[]});
+ if(!s||s.fmt!==2||!Array.isArray(s.queue)||!Array.isArray(s.cleared)||!["write","grade","fix","done"].includes(s.phase)||!s.queue.length||!s.queue.every(n=>ITEMS.has(n))||!Number.isInteger(s.pos))return null;
+ return Object.assign(freshSheet(),s,{cleared:s.cleared.filter(n=>ITEMS.has(n)),ink:s.ink||{},hint:s.hint||{},marks:s.marks||{},fix:Array.isArray(s.fix)?s.fix:[],fixPos:s.fixPos|0});
 }
 let sheet=migrate(store.sheets[SHEET_ID]);
+if(!sheet){const had=Boolean(store.sheets[SHEET_ID]);sheet=freshSheet();if(had)save()}
 function save(){store.sheets[SHEET_ID]=sheet;try{localStorage.setItem(KEY,JSON.stringify(store))}catch{}}
 
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
