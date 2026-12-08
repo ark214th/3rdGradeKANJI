@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1d3557">
+<link rel="manifest" href="../manifest.webmanifest">
+<title>再テスト特訓 | 漢字クエスト</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overscroll-behavior:none}
+body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;background:linear-gradient(150deg,#16324f,#24506b 55%,#2f5b4c);color:#fff;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;touch-action:manipulation;cursor:pointer}
+.screen{display:none;height:100vh;height:100dvh;padding:max(12px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.screen.active{display:flex;flex-direction:column}
+.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch}
+.wrap{width:min(860px,100%);margin:0 auto}
+h1{margin:6px 0 2px;font-size:clamp(28px,5vw,44px);text-align:center;letter-spacing:.05em}
+.sub{margin:0;text-align:center;color:#ffffffcc;font-weight:800}
+.box{margin:16px 0;padding:16px 18px;border-radius:20px;background:#ffffff14;border:1px solid #ffffff30}
+.box h2{margin:0 0 8px;font-size:18px}
+.rules{margin:0;padding-left:1.4em;line-height:1.8;font-weight:700;color:#ffffffe0}
+.dots{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.dot{aspect-ratio:1;display:grid;place-items:center;border-radius:10px;background:#ffffff1c;font-weight:900;font-size:clamp(12px,2vw,18px);color:#ffffffb0}
+.dot.ok{background:#3cbf7c;color:#fff}
+.dot.left{background:#ffb84d33;color:#ffd38a;border:1px solid #ffb84d88}
+.big{display:block;width:100%;margin:10px 0 0;padding:16px;border:0;border-radius:18px;font-size:22px;font-weight:1000;color:#3a2500;background:linear-gradient(#ffd166,#f4a534);box-shadow:0 6px 0 #a96a12}
+.big:active{transform:translateY(4px);box-shadow:0 2px 0 #a96a12}
+.plain{display:block;margin:12px auto 0;padding:10px 16px;border:1px solid #ffffff55;border-radius:14px;background:transparent;color:#ffffffcc;font-weight:800}
+.links{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.links a{color:#ffffffcc;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:6px 10px;border-radius:12px;background:#fff;color:#1d3557;font-weight:900;font-size:17px}
+.chip small{color:#d6455d;font-size:12px;margin-left:4px}
+
+/* 練習画面 */
+.bar{display:flex;align-items:center;gap:10px;font-weight:900}
+.bar .grow{flex:1}
+.pill{padding:6px 12px;border-radius:999px;background:#0003;border:1px solid #ffffff40;white-space:nowrap}
+.mini{padding:8px 12px;border:1px solid #ffffff66;border-radius:12px;background:#ffffff18;color:#fff;font-weight:800}
+.stage{flex:1;min-height:0;display:flex;gap:14px;margin-top:10px}
+.prompt{flex:0 0 36%;display:flex;flex-direction:column;justify-content:center;padding:18px;border-radius:22px;background:#fffdf5;color:#1d2b3a}
+.qno{font-size:18px;font-weight:900;color:#6b7a8a}
+.sentence{margin:10px 0;font-size:clamp(30px,4.6vw,48px);font-weight:800;line-height:1.7;word-break:keep-all;overflow-wrap:anywhere}
+.target{color:#c0392b;border-bottom:5px solid #e0524a;padding:0 2px}
+.okuri{margin-top:4px;font-size:16px;font-weight:800;color:#9a5b00}
+.msg{margin-top:auto;padding:12px 14px;border-radius:14px;background:#eef4fb;color:#1d3557;font-weight:800;font-size:18px;line-height:1.5;min-height:3.2em}
+.msg.good{background:#e3f7ec;color:#1d6b42}.msg.warn{background:#fff1dc;color:#8a4b00}
+.board{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px}
+.canvasWrap{flex:1;min-height:0;position:relative;border-radius:22px;background:#fffdf5;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.tools{display:flex;gap:10px}
+.tools button{flex:1;padding:14px 8px;border:0;border-radius:16px;font-size:20px;font-weight:1000;color:#1d3557;background:#e7eef7;box-shadow:0 4px 0 #9fb2c8}
+.tools button:active{transform:translateY(3px);box-shadow:0 1px 0 #9fb2c8}
+.tools button:disabled{opacity:.4}
+.tools .main{flex:1.6;background:linear-gradient(#ffd166,#f4a534);color:#3a2500;box-shadow:0 4px 0 #a96a12}
+.tools .ok{flex:1.5;background:#3cbf7c;color:#fff;box-shadow:0 4px 0 #23804f}
+.tools .ng{flex:1.5;background:#e0524a;color:#fff;box-shadow:0 4px 0 #962b25}
+.hidden{display:none!important}
+.invisible{visibility:hidden}
+.adult{font-size:15px;font-weight:900;color:#ffd38a;text-align:center}
+@media (orientation:portrait){.stage{flex-direction:column}.prompt{flex:0 0 auto}.sentence{margin:6px 0}.msg{margin-top:8px}}
+
+/* お祝い */
+.pop{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;font-size:72px;font-weight:1000;color:#ffd166;text-shadow:0 6px 0 #a96a12,0 10px 30px #0008;transition:.25s}
+.pop.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+.credit{margin-top:14px;font-size:11px;color:#ffffff88;text-align:center;line-height:1.5}
+.credit a{color:#ffffffaa}
+</style>
+</head>
+<body>
+
+<section class="screen active scroll" id="home">
+ <div class="wrap">
+  <div class="links"><a href="../index.html">← 章えらびへ</a></div>
+  <h1>🔥 再テスト とっくん</h1>
+  <p class="sub" id="sheetTitle"></p>
+  <div class="box">
+   <h2>すすめかた</h2>
+   <ol class="rules">
+    <li>1問ずつ、マスに漢字を書く。</li>
+    <li>書けたら「こたえあわせ」。おうちの人が ⭕ か ❌ をつける。</li>
+    <li>❌ の問題は、おてほんを なぞってから つぎへ。</li>
+    <li>50問おわったら、❌ だった問題だけ もう一回。</li>
+    <li>ぜんぶ 見ないで書けたら クリア！（ヒントを見た問題も、あとで もう一回）</li>
+   </ol>
+  </div>
+  <div class="box">
+   <h2 id="progressHead"></h2>
+   <div class="dots" id="dots"></div>
+  </div>
+  <button class="big" id="start"></button>
+  <button class="plain" id="resetSheet">さいしょから やりなおす</button>
+  <p class="credit">漢字の字形：<a href="http://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a>（CC BY-SA 3.0、Ulrich Apel and contributors）</p>
+ </div>
+</section>
+
+<section class="screen" id="play">
+ <div class="bar">
+  <button class="mini" id="toHome">⏸ やすむ</button>
+  <span class="pill" id="roundLabel"></span>
+  <span class="pill" id="countLabel"></span>
+  <span class="grow"></span>
+  <button class="mini hidden" id="undoGrade">↩ さっきの まるつけを なおす</button>
+  <span class="pill" id="clearLabel"></span>
+ </div>
+ <div class="stage">
+  <div class="prompt">
+   <div class="qno" id="qno"></div>
+   <div class="sentence" id="sentence"></div>
+   <div class="okuri" id="okuri"></div>
+   <div class="msg" id="msg"></div>
+  </div>
+  <div class="board">
+   <div class="canvasWrap" id="canvasWrap"><canvas id="canvas"></canvas></div>
+   <div class="adult invisible" id="adultNote">👪 おうちの人が まるつけしてね</div>
+   <div class="tools" id="toolsWrite">
+    <button id="undo">1つ もどす</button>
+    <button id="clear">けす</button>
+    <button id="hint">💡 ヒント</button>
+    <button class="main" id="check">こたえあわせ ▶</button>
+   </div>
+   <div class="tools hidden" id="toolsGrade">
+    <button class="ng" id="gradeNg">❌ もういちど</button>
+    <button class="ok" id="gradeOk">⭕ せいかい</button>
+   </div>
+   <div class="tools hidden" id="toolsTrace">
+    <button id="traceClear">けして もう一回</button>
+    <button class="main" id="traceDone">なぞれた！ つぎへ ▶</button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="screen scroll" id="summary">
+ <div class="wrap">
+  <h1 id="sumTitle"></h1>
+  <p class="sub" id="sumSub"></p>
+  <div class="box" id="sumLeftBox">
+   <h2>つぎに もう一回 書く問題</h2>
+   <div class="chips" id="sumLeft"></div>
+  </div>
+  <div class="box" id="sumMissBox">
+   <h2>👪 まちがえた回数が多い問題（テスト前の見なおしに）</h2>
+   <div class="chips" id="sumMiss"></div>
+  </div>
+  <button class="big" id="sumNext"></button>
+  <button class="plain" id="sumHome">はじめの画面へ</button>
+ </div>
+</section>
+
+<div class="pop" id="pop">⭕</div>
+
+<script src="../chapter4/kanji-strokes.js"></script>
+<script>
+"use strict";
+/* 再テスト特訓。テストの答えたしかめシートの50問を、
+ * 1周目は全部 → 2周目からは ❌・ヒントを見た問題だけ、をくり返し、
+ * 全問を1回ずつ「見ないで書けた」になったらクリア。採点はおとなが ⭕/❌ をつける。
+ * 問題文は テストと同じ表記。t は線の部分（かな）、a は書く答え（送りがなも含む）。 */
+const SHEETS={
+ "j2-9-10":{title:"九・十月の漢字のまとめ（J2）",items:[
+  {n:1,pre:"",t:"りょう",post:"親と話す。",a:"両"},
+  {n:2,pre:"ゲームで",t:"まける",post:"。",a:"負ける"},
+  {n:3,pre:"生き物",t:"がかり",post:"",a:"係"},
+  {n:4,pre:"クラス全",t:"いん",post:"",a:"員"},
+  {n:5,pre:"人間関",t:"けい",post:"",a:"係"},
+  {n:6,pre:"神社のお",t:"まつり",post:"。",a:"祭り"},
+  {n:7,pre:"作",t:"ぎょう",post:"する",a:"業"},
+  {n:8,pre:"鉄",t:"ばん",post:"でやく。",a:"板"},
+  {n:9,pre:"太い電",t:"ちゅう",post:"。",a:"柱"},
+  {n:10,pre:"石",t:"ゆ",post:"ストーブ",a:"油"},
+  {n:11,pre:"空",t:"こう",post:"に着く。",a:"港"},
+  {n:12,pre:"",t:"くすり",post:"をのむ。",a:"薬"},
+  {n:13,pre:"",t:"ふえ",post:"をふく。",a:"笛"},
+  {n:14,pre:"",t:"ちゅう",post:"文する",a:"注"},
+  {n:15,pre:"",t:"わるい",post:"行い。",a:"悪い"},
+  {n:16,pre:"学校の人気",t:"もの",post:"",a:"者"},
+  {n:17,pre:"",t:"しょう",post:"負する",a:"勝"},
+  {n:18,pre:"車",t:"こ",post:"に入れる。",a:"庫"},
+  {n:19,pre:"",t:"みなと",post:"町に住む。",a:"港"},
+  {n:20,pre:"テレビの電",t:"ぱ",post:"",a:"波"},
+  {n:21,pre:"",t:"ほう",post:"送局",a:"放"},
+  {n:22,pre:"",t:"べん",post:"強する",a:"勉"},
+  {n:23,pre:"矢を",t:"はなつ",post:"。",a:"放つ"},
+  {n:24,pre:"本の感",t:"そう",post:"。",a:"想"},
+  {n:25,pre:"",t:"しゃ",post:"しんをとる。",a:"写"},
+  {n:26,pre:"",t:"しん",post:"じつを話す。",a:"真"},
+  {n:27,pre:"",t:"れつ",post:"にならぶ。",a:"列"},
+  {n:28,pre:"",t:"ち",post:"がにじむ。",a:"血"},
+  {n:29,pre:"空が",t:"くらい",post:"。",a:"暗い"},
+  {n:30,pre:"つり",t:"ばし",post:"の上。",a:"橋"},
+  {n:31,pre:"外は",t:"あつい",post:"。",a:"暑い"},
+  {n:32,pre:"",t:"さむい",post:"地方。",a:"寒い"},
+  {n:33,pre:"",t:"かるい",post:"足どり。",a:"軽い"},
+  {n:34,pre:"新しい",t:"いのち",post:"",a:"命"},
+  {n:35,pre:"",t:"だい",post:"三回大会",a:"第"},
+  {n:36,pre:"ノートに",t:"うつす",post:"。",a:"写す"},
+  {n:37,pre:"",t:"ま",post:"っ白な雪。",a:"真"},
+  {n:38,pre:"",t:"けつ",post:"液をとる。",a:"血"},
+  {n:39,pre:"九九の",t:"あん",post:"記。",a:"暗"},
+  {n:40,pre:"歩道",t:"きょう",post:"",a:"橋"},
+  {n:41,pre:"",t:"かん",post:"気が流れる。",a:"寒"},
+  {n:42,pre:"",t:"けい",post:"食をとる。",a:"軽"},
+  {n:43,pre:"ボールを",t:"かえす",post:"。",a:"返す"},
+  {n:44,pre:"話の",t:"しゅ",post:"人公。",a:"主"},
+  {n:45,pre:"本",t:"しゅう",post:"と四国。",a:"州"},
+  {n:46,pre:"",t:"や",post:"ねの上。",a:"屋"},
+  {n:47,pre:"木の",t:"ね",post:"。",a:"根"},
+  {n:48,pre:"車のつみ",t:"に",post:"",a:"荷"},
+  {n:49,pre:"やくそくを",t:"まもる",post:"。",a:"守る"},
+  {n:50,pre:"司会の",t:"やく",post:"目。",a:"役"}
+ ]}
+};
+const SHEET_ID="j2-9-10",SHEET=SHEETS[SHEET_ID],ITEMS=new Map(SHEET.items.map(q=>[q.n,q]));
+const KEY="kanjiQuestRetest_v1";
+const $=id=>document.getElementById(id);
+
+/* ---------- 保存（kanjiQuest で始まるキーなので、セーブデータ移行の対象になる） ---------- */
+function freshSheet(){return{round:1,queue:SHEET.items.map(q=>q.n),pos:0,next:[],cleared:[],miss:{},rounds:[]}}
+function loadAll(){try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.v===1&&v.sheets)return v}catch{}return{v:1,sheets:{}}}
+let store=loadAll();
+function validSheet(s){return s&&Array.isArray(s.queue)&&Array.isArray(s.next)&&Array.isArray(s.cleared)&&Number.isInteger(s.pos)&&s.queue.every(n=>ITEMS.has(n))}
+let sheet=validSheet(store.sheets[SHEET_ID])?store.sheets[SHEET_ID]:freshSheet();
+function save(){store.sheets[SHEET_ID]=sheet;try{localStorage.setItem(KEY,JSON.stringify(store))}catch{}}
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function roundDone(){return sheet.pos>=sheet.queue.length}
+function allClear(){return sheet.cleared.length>=SHEET.items.length}
+
+/* ---------- 画面切り替え ---------- */
+function show(id){for(const s of document.querySelectorAll(".screen"))s.classList.toggle("active",s.id===id);if(id==="play")requestAnimationFrame(resize)}
+
+function renderHome(){
+ $("sheetTitle").textContent=SHEET.title+"・50問";
+ const ok=new Set(sheet.cleared),left=new Set(sheet.next);
+ $("progressHead").textContent=allClear()?"🎉 ぜんぶ クリア！":`クリア ${ok.size} / ${SHEET.items.length}（${sheet.round}周目）`;
+ $("dots").innerHTML=SHEET.items.map(q=>`<div class="dot ${ok.has(q.n)?"ok":left.has(q.n)?"left":""}">${q.n}</div>`).join("");
+ const started=sheet.pos>0||sheet.round>1;
+ $("start").textContent=allClear()?"もう一回 さいしょから とっくんする":roundDone()?"つぎの周へ すすむ ▶":started?`つづきから（${sheet.round}周目 ${sheet.pos+1}問目）▶`:"とっくん スタート ▶";
+ $("resetSheet").classList.toggle("hidden",!started);
+}
+$("start").onclick=()=>{
+ if(allClear()){sheet=freshSheet();save()}
+ if(roundDone())return showSummary();
+ startQuestion();
+};
+$("resetSheet").onclick=()=>{
+ if(!confirm("この再テスト特訓の記録を消して、1問目からやりなおしますか？（ほかの章の記録は消えません）"))return;
+ sheet=freshSheet();save();renderHome();
+};
+
+/* ---------- 書くマスと答えのマス ---------- */
+const canvas=$("canvas"),ctx=canvas.getContext("2d"),STROKES=globalThis.KANJI_STROKES||{};
+let L=null;            // 配置：マスの大きさ、書く段・答えの段の位置
+let strokes=[],cur=null,activePointer=null;  // 筆跡は マス1つ＝1 の単位で持つ（画面の大きさが変わっても形を保つ）
+let phase="write",answerShown=false,hintTimer=null,hinted=false,q=null,lastGrade=null;
+
+function layout(){
+ const r=$("canvasWrap").getBoundingClientRect(),n=[...q.a].length,cols=Math.max(n,2),pad=18,gap=12,label=26,rowGap=22;
+ const S=Math.floor(Math.min((r.width-pad*2-gap*(cols-1))/cols,(r.height-pad*2-label*2-rowGap)/2,280));
+ const w=S*n+gap*(n-1),x0=(r.width-w)/2,yW=pad+label,yA=yW+S+rowGap+label;
+ return{W:r.width,H:r.height,S,n,gap,x0,yW,yA,label};
+}
+function cellX(i){return L.x0+i*(L.S+L.gap)}
+function resize(){
+ if(!q||!$("play").classList.contains("active"))return;
+ const dpr=window.devicePixelRatio||1;L=layout();
+ canvas.width=Math.round(L.W*dpr);canvas.height=Math.round(L.H*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);redraw();
+}
+function drawCell(x,y,S,fill){
+ ctx.save();ctx.fillStyle=fill;ctx.fillRect(x,y,S,S);ctx.strokeStyle="#8aa0b8";ctx.lineWidth=2;ctx.strokeRect(x,y,S,S);
+ ctx.setLineDash([6,6]);ctx.strokeStyle="#c9d5e2";ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x+S/2,y+4);ctx.lineTo(x+S/2,y+S-4);ctx.moveTo(x+4,y+S/2);ctx.lineTo(x+S-4,y+S/2);ctx.stroke();ctx.restore();
+}
+function drawGlyph(ch,x,y,S,color,width){
+ const paths=STROKES[ch];ctx.save();
+ if(paths&&typeof Path2D!=="undefined"){
+  ctx.translate(x,y);ctx.scale(S/109,S/109);ctx.strokeStyle=color;ctx.lineWidth=width*109/S;ctx.lineCap="round";ctx.lineJoin="round";
+  for(const d of paths)ctx.stroke(new Path2D(d));
+ }else{ctx.fillStyle=color;ctx.font=`${Math.round(S*.78)}px "UD Digi Kyokasho N-R","YuKyokasho","Hiragino Mincho ProN",serif`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(ch,x+S/2,y+S*.53)}
+ ctx.restore();
+}
+function redraw(){
+ if(!L)return;const {S}=L,chars=[...q.a];
+ ctx.clearRect(0,0,L.W,L.H);
+ ctx.fillStyle="#6b7a8a";ctx.font="bold 16px -apple-system,'Hiragino Sans',sans-serif";ctx.textBaseline="bottom";ctx.textAlign="left";
+ ctx.fillText("✏️ ここに 書く",L.x0,L.yW-6);ctx.fillText(answerShown?"こたえ":"こたえ（こたえあわせで 出るよ）",L.x0,L.yA-6);
+ chars.forEach((ch,i)=>{
+  drawCell(cellX(i),L.yW,S,"#ffffff");
+  if(phase==="trace")drawGlyph(ch,cellX(i),L.yW,S,"#f3b9b3",S*.075);
+  drawCell(cellX(i),L.yA,S,answerShown?"#fff7f3":"#f2f5f9");
+  if(answerShown)drawGlyph(ch,cellX(i),L.yA,S,"#d23b3b",S*.05);
+ });
+ ctx.save();ctx.strokeStyle="#1d2b3a";ctx.fillStyle="#1d2b3a";ctx.lineWidth=Math.max(4,S*.045);ctx.lineCap="round";ctx.lineJoin="round";
+ for(const s of cur?[...strokes,cur]:strokes){
+  const p=s.map(([u,v])=>[L.x0+u*S,L.yW+v*S]);
+  if(p.length===1){ctx.beginPath();ctx.arc(p[0][0],p[0][1],ctx.lineWidth/2,0,Math.PI*2);ctx.fill();continue}
+  ctx.beginPath();ctx.moveTo(p[0][0],p[0][1]);for(let i=1;i<p.length;i++)ctx.lineTo(p[i][0],p[i][1]);ctx.stroke();
+ }
+ ctx.restore();
+}
+function canInk(){return (phase==="write"&&!hintTimer)||phase==="trace"}
+function pt(e){const r=canvas.getBoundingClientRect();return[(e.clientX-r.left-L.x0)/L.S,(e.clientY-r.top-L.yW)/L.S]}
+canvas.addEventListener("pointerdown",e=>{
+ if(!canInk()||activePointer!==null||!L)return;
+ const [u,v]=pt(e);if(v>1.25)return; // 答えの段からは書き始めない
+ e.preventDefault();activePointer=e.pointerId;cur=[[u,v]];try{canvas.setPointerCapture(e.pointerId)}catch{}redraw();
+});
+canvas.addEventListener("pointermove",e=>{
+ if(e.pointerId!==activePointer||!cur)return;e.preventDefault();
+ const list=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const ev of list)cur.push(pt(ev));redraw();
+});
+function endStroke(e){if(e&&e.pointerId!==activePointer)return;if(cur&&cur.length)strokes.push(cur);cur=null;activePointer=null;redraw()}
+canvas.addEventListener("pointerup",endStroke);canvas.addEventListener("pointercancel",endStroke);
+for(const t of ["touchstart","touchmove"])canvas.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+for(const t of ["gesturestart","selectstart","contextmenu"])document.addEventListener(t,e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+addEventListener("resize",resize);if(typeof ResizeObserver!=="undefined")new ResizeObserver(()=>requestAnimationFrame(resize)).observe($("canvasWrap"));
+
+/* ---------- 1問の流れ：書く → こたえあわせ（おとなが採点）→ ❌ ならなぞる ---------- */
+function msg(text,type){const m=$("msg");m.textContent=text;m.className="msg"+(type?" "+type:"")}
+function setPhase(p){
+ phase=p;
+ $("toolsWrite").classList.toggle("hidden",p!=="write");$("toolsGrade").classList.toggle("hidden",p!=="grade");$("toolsTrace").classList.toggle("hidden",p!=="trace");
+ $("adultNote").classList.toggle("invisible",p!=="grade");
+}
+function header(){
+ $("roundLabel").textContent=`${sheet.round}周目`;
+ $("countLabel").textContent=`${Math.min(sheet.pos+1,sheet.queue.length)} / ${sheet.queue.length}問`;
+ $("clearLabel").textContent=`⭐ クリア ${sheet.cleared.length}/${SHEET.items.length}`;
+ $("undoGrade").classList.toggle("hidden",!lastGrade);
+}
+function startQuestion(){
+ if(roundDone())return showSummary();
+ q=ITEMS.get(sheet.queue[sheet.pos]);strokes=[];cur=null;answerShown=false;hinted=false;clearTimeout(hintTimer);hintTimer=null;
+ const esc=t=>t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"})[c]);
+ $("qno").textContent=`第${q.n}問`+(sheet.round>1?`（${sheet.round}回目のチャレンジ）`:"");
+ $("sentence").innerHTML=`${esc(q.pre)}<span class="target">${esc(q.t)}</span>${esc(q.post)}`;
+ const len=[...q.a].length;
+ $("okuri").textContent=len>1&&!/\p{Script=Han}/u.test([...q.a].slice(1).join(""))?"※ 送りがなも 書こう":"";
+ setPhase("write");header();
+ msg(`赤い線の「${q.t}」を 漢字で書こう。`+(len>1?`（${len}マス）`:""));
+ show("play");resize();
+}
+$("undo").onclick=()=>{strokes.pop();redraw()};
+$("clear").onclick=()=>{strokes=[];redraw()};
+$("hint").onclick=()=>{
+ if(hintTimer)return;hinted=true;answerShown=true;$("hint").disabled=true;redraw();
+ msg("3びょうだけ 見せるよ。よく見て おぼえよう！（ヒントを見た問題は、あとで もう一回 出るよ）","warn");
+ hintTimer=setTimeout(()=>{hintTimer=null;answerShown=false;$("hint").disabled=false;redraw();msg("さあ、書いてみよう！")},3000);
+};
+$("check").onclick=()=>{
+ if(cur)endStroke();clearTimeout(hintTimer);hintTimer=null;$("hint").disabled=false;
+ answerShown=true;setPhase("grade");redraw();
+ $("gradeOk").textContent=hinted?"⭕ あってた（ヒントつき）":"⭕ せいかい";
+ msg(strokes.length?"こたえと くらべてみよう。":"書いていなくても だいじょうぶ。こたえを見て おぼえよう。");
+};
+function grade(ok){
+ lastGrade={snap:JSON.stringify(sheet),strokes:strokes.slice(),hinted};
+ const n=q.n;
+ if(ok&&!hinted){if(!sheet.cleared.includes(n))sheet.cleared.push(n)}
+ else{if(!sheet.next.includes(n))sheet.next.push(n);if(!ok)sheet.miss[n]=(sheet.miss[n]||0)+1}
+ if(ok){sheet.pos++;save();setPhase("wait");pop(hinted?"👍":"⭕");if(hinted)msg("あってたね！ ヒントなしで もう一回 書こうね。","good");setTimeout(startQuestion,hinted?900:650);header();return}
+ save();header();
+ strokes=[];setPhase("trace");redraw();
+ msg(`おしい！「${q.a}」を おてほんの上から なぞって おぼえよう。`,"warn");
+}
+$("gradeOk").onclick=()=>grade(true);
+$("gradeNg").onclick=()=>grade(false);
+$("traceClear").onclick=()=>{strokes=[];redraw()};
+$("traceDone").onclick=()=>{sheet.pos++;save();startQuestion()};
+$("undoGrade").onclick=()=>{
+ if(!lastGrade)return;sheet=JSON.parse(lastGrade.snap);save();
+ const saved=lastGrade;lastGrade=null;
+ startQuestion();strokes=saved.strokes;hinted=saved.hinted;answerShown=true;setPhase("grade");
+ $("gradeOk").textContent=hinted?"⭕ あってた（ヒントつき）":"⭕ せいかい";msg("もう一回 まるつけしてね。");redraw();
+};
+$("toHome").onclick=()=>{clearTimeout(hintTimer);hintTimer=null;lastGrade=null;q=null;renderHome();show("home")};
+function pop(t){const p=$("pop");p.textContent=t;p.classList.add("show");setTimeout(()=>p.classList.remove("show"),520)}
+
+/* ---------- 1周おわり ---------- */
+function showSummary(){
+ lastGrade=null;
+ const total=sheet.queue.length,left=sheet.next.length,okNow=total-left;
+ if(!sheet.rounds[sheet.round-1])sheet.rounds[sheet.round-1]={total,ok:okNow};save();
+ const chips=ns=>ns.map(n=>{const it=ITEMS.get(n),m=sheet.miss[n]||0;return`<span class="chip">${n}. ${it.a}${m?`<small>×${m}</small>`:""}</span>`}).join("");
+ const missList=allClear()?Object.keys(sheet.miss).map(Number).sort((a,b)=>sheet.miss[b]-sheet.miss[a]||a-b):[];
+ if(allClear()){
+  $("sumTitle").textContent="🎉 ぜんぶ クリア！";
+  $("sumSub").textContent=`${SHEET.items.length}問 ぜんぶ、見ないで書けたよ。${sheet.round}周 がんばったね！ あしたの テスト、きっと だいじょうぶ！`;
+  $("sumLeftBox").classList.add("hidden");$("sumNext").textContent="はじめの画面へ";
+  $("sumNext").onclick=()=>{renderHome();show("home")};$("sumHome").classList.add("hidden");
+ }else{
+  $("sumTitle").textContent=`${sheet.round}周目 おわり！`;
+  $("sumSub").textContent=`${total}問中 ${okNow}問 クリア！ のこり ${left}問。あと少し！`;
+  $("sumLeftBox").classList.remove("hidden");$("sumHome").classList.remove("hidden");$("sumLeft").innerHTML=chips(sheet.next.slice().sort((a,b)=>a-b));
+  $("sumNext").textContent=`のこり ${left}問に チャレンジ ▶`;
+  $("sumNext").onclick=()=>{sheet.round++;sheet.queue=shuffle(sheet.next);sheet.next=[];sheet.pos=0;save();startQuestion()};
+ }
+ $("sumMissBox").classList.toggle("hidden",!missList.length);$("sumMiss").innerHTML=chips(missList);
+ show("summary");
+}
+$("sumHome").onclick=()=>{renderHome();show("home")};
+
+renderHome();
+</script>
+</body>
+</html>
