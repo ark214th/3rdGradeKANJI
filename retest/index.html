@@ -104,6 +104,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
    <div class="chips" id="homeMiss"></div>
   </div>
   <button class="big" id="start"></button>
+  <button class="plain" id="restartAll">50問 ぜんぶで もう一回（まちがえた回数は のこす）</button>
   <button class="plain" id="resetSheet">さいしょから やりなおす</button>
   <p class="credit">漢字の字形：<a href="http://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a>（CC BY-SA 3.0、Ulrich Apel and contributors）</p>
  </div>
@@ -284,15 +285,23 @@ function renderHome(){
   :sheet.phase==="fix"?"なおしの つづき ▶"
   :started?`つづきから（${sheet.round}回目 ${sheet.pos+1}問目）▶`:"とっくん スタート ▶";
  $("resetSheet").classList.toggle("hidden",!started);
+ // 50問そろった1回目の書き始め、または全クリア（スタートボタンが50問で始め直す）のときは出さない
+ $("restartAll").classList.toggle("hidden",!started||allClear()||(sheet.round===1&&sheet.queue.length===SHEET.items.length&&sheet.phase==="write"));
 }
 $("start").onclick=()=>{
- if(allClear()){sheet=freshSheet();save()}
+ if(allClear()){sheet=keepMiss();save()}
  if(sheet.phase==="grade")return openGrade();
  if(sheet.phase==="fix")return startFix();
  startWrite();
 };
+// まちがえた回数（miss）だけ残して、50問の1回目から始め直す
+function keepMiss(){return Object.assign(freshSheet(),{miss:Object.assign({},sheet.miss)})}
+$("restartAll").onclick=()=>{
+ if(!confirm("50問 ぜんぶで 1回目から はじめますか？（クリアの記録は 0にもどります。まちがえた回数は のこります）"))return;
+ sheet=keepMiss();save();renderHome();
+};
 $("resetSheet").onclick=()=>{
- if(!confirm("この再テスト特訓の記録を消して、1問目からやりなおしますか？（ほかの章の記録は消えません）"))return;
+ if(!confirm("この再テスト特訓の記録を ぜんぶ消して、1問目からやりなおしますか？（まちがえた回数も消えます。ほかの章の記録は消えません）"))return;
  sheet=freshSheet();save();renderHome();
 };
 
