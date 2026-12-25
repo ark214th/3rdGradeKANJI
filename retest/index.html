@@ -83,7 +83,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 <section class="screen active scroll" id="home">
  <div class="wrap">
   <div class="links"><a href="../index.html">← 章えらびへ</a></div>
-  <h1>🔥 再テスト とっくん</h1>
+  <h1 id="trainingTitle">🔥 再テスト とっくん</h1>
   <p class="sub" id="sheetTitle"></p>
   <div class="box">
    <h2>すすめかた</h2>
@@ -241,9 +241,66 @@ const SHEETS={
   {n:48,pre:"車のつみ",t:"に",post:"",a:"荷"},
   {n:49,pre:"やくそくを",t:"まもる",post:"。",a:"守る"},
   {n:50,pre:"司会の",t:"やく",post:"目。",a:"役"}
+ ]},
+ "k2-winter":{title:"漢字のまとめ（2）冬休み",items:[
+  {n:1,pre:"",t:"あく",post:"人をさばく。",a:"悪"},
+  {n:2,pre:"大",t:"ず",post:"をにる。",a:"豆"},
+  {n:3,pre:"",t:"へん",post:"事をする。",a:"返"},
+  {n:4,pre:"",t:"さら",post:"をあらう。",a:"皿"},
+  {n:5,pre:"",t:"やっ",post:"局の前。",a:"薬"},
+  {n:6,pre:"",t:"けつ",post:"液。",a:"血"},
+  {n:7,pre:"田",t:"はた",post:"が広がる。",a:"畑"},
+  {n:8,pre:"ごま",t:"あぶら",post:"。",a:"油"},
+  {n:9,pre:"広場の中",t:"おう",post:"。",a:"央"},
+  {n:10,pre:"",t:"えき",post:"の南口。",a:"駅"},
+  {n:11,pre:"",t:"べん",post:"学にはげむ。",a:"勉"},
+  {n:12,pre:"花屋の店",t:"いん",post:"。",a:"員"},
+  {n:13,pre:"大",t:"こん",post:"おろし。",a:"根"},
+  {n:14,pre:"",t:"し",post:"科けんしん。",a:"歯"},
+  {n:15,pre:"野球の",t:"しゅ",post:"備。",a:"守"},
+  {n:16,pre:"",t:"だい",post:"五回大会",a:"第"},
+  {n:17,pre:"母に相",t:"だん",post:"する。",a:"談"},
+  {n:18,pre:"九",t:"しゅう",post:"地方",a:"州"},
+  {n:19,pre:"",t:"く",post:"労する",a:"苦"},
+  {n:20,pre:"ぞうの",t:"はな",post:"。",a:"鼻"},
+  {n:21,pre:"図書",t:"い",post:"いん",a:"委"},
+  {n:22,pre:"生",t:"めい",post:"力",a:"命"},
+  {n:23,pre:"長い行",t:"れつ",post:"。",a:"列"},
+  {n:24,pre:"平",t:"わ",post:"にくらす。",a:"和"},
+  {n:25,pre:"本の作",t:"しゃ",post:"。",a:"者"},
+  {n:26,pre:"りんごの",t:"かわ",post:"。",a:"皮"},
+  {n:27,pre:"幸",t:"ふく",post:"を感じる。",a:"福"},
+  {n:28,pre:"同",t:"きゅう",post:"生",a:"級"},
+  {n:29,pre:"",t:"しょう",post:"わの時代。",a:"昭"},
+  {n:30,pre:"一学",t:"き",post:"",a:"期"},
+  {n:31,pre:"船の汽",t:"てき",post:"。",a:"笛"},
+  {n:32,pre:"",t:"しょ",post:"中みまい",a:"暑"},
+  {n:33,pre:"太い",t:"はしら",post:"。",a:"柱"},
+  {n:34,pre:"二",t:"かい",post:"だての家。",a:"階"},
+  {n:35,pre:"友だちを",t:"ま",post:"つ。",a:"待"},
+  {n:36,pre:"船が",t:"みなと",post:"に着く。",a:"港"},
+  {n:37,pre:"陸",t:"きょう",post:"をわたる。",a:"橋"},
+  {n:38,pre:"しあいで",t:"か",post:"つ。",a:"勝"},
+  {n:39,pre:"農",t:"ぎょう",post:"の仕事。",a:"業"},
+  {n:40,pre:"電",t:"ぱ",post:"がとどく。",a:"波"},
+  {n:41,pre:"へやが",t:"くらい",post:"。",a:"暗い"},
+  {n:42,pre:"子どもを",t:"そだてる",post:"。",a:"育てる"},
+  {n:43,pre:"電気が",t:"きえる",post:"。",a:"消える"},
+  {n:44,pre:"水を",t:"そそぐ",post:"。",a:"注ぐ"},
+  {n:45,pre:"弟を",t:"おこす",post:"。",a:"起こす"},
+  {n:46,pre:"道を",t:"いそぐ",post:"。",a:"急ぐ"},
+  {n:47,pre:"祖先を",t:"まつる",post:"。",a:"祭る"},
+  {n:48,pre:"しゃしんに",t:"うつる",post:"。",a:"写る"},
+  {n:49,pre:"魚を海に",t:"はなす",post:"。",a:"放す"},
+  {n:50,pre:"物語が",t:"おわる",post:"。",a:"終わる"}
  ]}
 };
-const SHEET_ID="j2-9-10",SHEET=SHEETS[SHEET_ID],ITEMS=new Map(SHEET.items.map(q=>[q.n,q]));
+const winter=new URLSearchParams(location.search).get("sheet")==="k2-winter";
+if(winter){
+ document.title="冬休み特訓 | 漢字クエスト";
+ document.getElementById("trainingTitle").textContent="❄️ 冬休み とっくん";
+}
+const SHEET_ID=winter?"k2-winter":"j2-9-10",SHEET=SHEETS[SHEET_ID],ITEMS=new Map(SHEET.items.map(q=>[q.n,q]));
 const KEY="kanjiQuestRetest_v1";
 const $=id=>document.getElementById(id);
 const GAP=.06; // 書くマスどうしのすき間（マスの大きさに対する割合）。筆跡はマス1つ＝1の単位で持つ
@@ -261,7 +318,7 @@ function migrate(s){
 }
 let sheet=migrate(store.sheets[SHEET_ID]);
 if(!sheet){const had=Boolean(store.sheets[SHEET_ID]);sheet=freshSheet();if(had)save()}
-function save(){store.sheets[SHEET_ID]=sheet;try{localStorage.setItem(KEY,JSON.stringify(store))}catch{}}
+function save(){store=loadAll();store.sheets[SHEET_ID]=sheet;try{localStorage.setItem(KEY,JSON.stringify(store))}catch{}}
 
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function allClear(){return sheet.cleared.length>=SHEET.items.length}
@@ -301,7 +358,7 @@ $("restartAll").onclick=()=>{
  sheet=keepMiss();save();renderHome();
 };
 $("resetSheet").onclick=()=>{
- if(!confirm("この再テスト特訓の記録を ぜんぶ消して、1問目からやりなおしますか？（まちがえた回数も消えます。ほかの章の記録は消えません）"))return;
+ if(!confirm("この とっくんの記録を ぜんぶ消して、1問目からやりなおしますか？（まちがえた回数も消えます。ほかの章の記録は消えません）"))return;
  sheet=freshSheet();save();renderHome();
 };
 
@@ -479,7 +536,7 @@ function showSummary(){
  const missList=Object.keys(sheet.miss).map(Number).sort((a,b)=>sheet.miss[b]-sheet.miss[a]||a-b);
  if(allClear()){
   $("sumTitle").textContent="🎉 ぜんぶ クリア！";
-  $("sumSub").textContent=`${SHEET.items.length}問 ぜんぶ、見ないで書けたよ。${sheet.round}回 がんばったね！ あしたの テスト、きっと だいじょうぶ！`;
+  $("sumSub").textContent=`${SHEET.items.length}問 ぜんぶ、見ないで書けたよ。${sheet.round}回 がんばったね！ ${winter?"冬休みの 50問、やりとげたね！":"あしたの テスト、きっと だいじょうぶ！"}`;
   $("sumLeftBox").classList.add("hidden");$("sumHome").classList.add("hidden");$("sumNext").textContent="はじめの画面へ";
   $("sumNext").onclick=()=>{renderHome();show("home")};
  }else{
